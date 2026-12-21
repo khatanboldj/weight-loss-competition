@@ -321,5 +321,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!c.hidden)close()});
 }
 </script>
 <script src="bgcycle.js?v=1"></script>
+<script>
+/* Том (4K) дэлгэц: 100% масштабтай үед бүх зүйлийг 1920 өргөнтэй адил харьцаагаар томруулна */
+(function(){const f=()=>{const z=innerWidth>2200?innerWidth/1920:1;document.documentElement.style.zoom=z>1?z.toFixed(3):''};f();addEventListener('resize',f)})();
+</script>
 </body>
 </html>
