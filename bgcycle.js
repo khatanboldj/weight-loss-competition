@@ -20,12 +20,18 @@
   }
   // солих дараалал: дэлгэц даяар тархсан, бүх нүд ээлжээр
   const order = tiles.map((_, i) => i).sort((a, b) => ((a * 37) % 101) - ((b * 37) % 101));
-  const perTick = Math.max(2, Math.round(tiles.length / 7));
   let pos = 0, seq = 0;
+  // зөвхөн дэлгэцэнд харагдаж буй нүднүүдээс солино (харагдахгүй нүдийг солих нь утгагүй)
+  function visible(i) {
+    const r = tiles[i].getBoundingClientRect();
+    return r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight;
+  }
   function tick() {
     if (document.hidden) return;
-    for (let n = 0; n < perTick; n++) {
-      const i = order[pos++ % order.length], d = tiles[i], bad = near(i); bad.add(img[i]);
+    const vis = order.filter(visible);
+    const k = Math.max(3, Math.round(vis.length / 3));
+    for (let n = 0; n < k && vis.length; n++) {
+      const i = vis[pos++ % vis.length], d = tiles[i], bad = near(i); bad.add(img[i]);
       let j = -1; for (let k = 0; k < N; k++) { const c = (seq + k) % N; if (!bad.has(c)) { j = c; seq = c + 1; break; } }
       if (j < 0) continue;
       img[i] = j;
