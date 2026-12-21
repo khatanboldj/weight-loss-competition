@@ -135,6 +135,12 @@ td.s{font-weight:700}
 
 
 <style>
+.kmodal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.kbox{width:min(92vw,380px);padding:26px;background:rgba(14,15,17,.85);border:1px solid rgba(255,255,255,.3);color:#fff}
+.kbox h3{margin:0 0 6px;font:700 20px "Inter Tight",Inter,sans-serif}.kbox p{margin:0 0 16px;color:rgba(255,255,255,.75);font-size:14px}
+.kbox input{width:100%;min-height:46px;padding:10px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.4);color:#fff;box-sizing:border-box}
+.kbox input:focus{outline:2px solid #a4e34f;outline-offset:1px}
+.kerr{min-height:20px;margin:8px 0;color:#ff8a80;font-size:14px}.kact{display:flex;gap:10px;justify-content:flex-end}
 .celeb-btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(1);box-shadow:none}
 .celeb-btn{position:fixed;right:clamp(14px,2.5vw,32px);bottom:clamp(14px,2.5vw,28px);z-index:20;min-height:52px;padding:12px 22px;font:700 15px "Inter Tight",Inter,sans-serif;letter-spacing:.18em;color:#fff;background:rgba(14,15,17,.6);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .celeb-btn:hover{background:#2f8f3a;border-color:#2f8f3a}
@@ -153,6 +159,15 @@ td.s{font-weight:700}
 @keyframes gin{from{opacity:0;transform:translateY(30px) scale(.94)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.celeb,.celeb .glass,.celeb::before,.celeb::after,.celeb .gt{animation:none}}
 </style>
+<div class="kmodal" id="kmodal" hidden role="dialog" aria-modal="true" aria-labelledby="kmT">
+  <form class="kbox" id="kform" autocomplete="off">
+    <h3 id="kmT">Түлхүүрээ оруулна уу</h3>
+    <p id="kmP">Бөглөх хуудсыг бүх оролцогчид нээх</p>
+    <input id="kin" type="password" inputmode="text" autocomplete="off" placeholder="Admin key" aria-label="Admin key">
+    <div class="kerr" id="kerr" aria-live="polite"></div>
+    <div class="kact"><button type="button" class="btn ghost" id="kno">Болих</button><button type="submit" class="btn" id="kyes">Нээх</button></div>
+  </form>
+</div>
 <button class="celeb-btn" id="celebBtn" type="button" disabled title="Бөглөх хэсэг нээгдсэний дараа идэвхжинэ">🔒 LET'S CELEBRATE</button>
 <div class="celeb" id="celeb" hidden role="dialog" aria-modal="true" aria-label="Баяр">
   <button class="x" id="celebX" type="button" aria-label="Хаах">×</button>
@@ -267,12 +282,22 @@ try{new QRCode($('qr'),{text:'https://khatanboldj.github.io/weight-loss-competit
 var OPEN=false;
 function setCeleb(on){const cb=$('celebBtn');cb.disabled=!on;cb.textContent=(on?'':'🔒 ')+"LET'S CELEBRATE";cb.title=on?'':'Бөглөх хэсэг нээгдсэний дараа идэвхжинэ'}
 function setOpenBtn(){setCeleb(OPEN);const b=$('openBtn');b.hidden=false;b.textContent=OPEN?'🔓 Бөглөх нээлттэй · Хаах':'🔒 Бөглөхийг нээх';b.classList.toggle('on',OPEN)}
-$('openBtn').addEventListener('click',async()=>{
-  const b=$('openBtn'),want=!OPEN;
-  if(want&&!confirm('Бөглөх хуудсыг бүх оролцогчид одоо нээх үү?'))return;
-  b.disabled=true;b.textContent='…';
-  try{const r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'setOpen',key:KEY,open:want})})).json();if(r.ok)OPEN=r.open}catch(e){}
-  b.disabled=false;setOpenBtn()});
+// Нээх / хаах бүрт түлхүүрийг заавал дахин оруулна (том дэлгэцэн дээр хэн ч дарж болохгүй)
+let kWant=false;
+function kClose(){$('kmodal').hidden=true;$('kin').value='';$('kerr').textContent='';$('openBtn').focus()}
+$('openBtn').addEventListener('click',()=>{
+  kWant=!OPEN;$('kmP').textContent=kWant?'Бөглөх хуудсыг бүх оролцогчид нээх':'Бөглөх хуудсыг хаах';$('kyes').textContent=kWant?'Нээх':'Хаах';
+  $('kmodal').hidden=false;$('kin').value='';$('kerr').textContent='';setTimeout(()=>$('kin').focus(),30)});
+$('kno').addEventListener('click',kClose);
+$('kmodal').addEventListener('click',e=>{if(e.target.id==='kmodal')kClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('kmodal').hidden)kClose()});
+$('kform').addEventListener('submit',async e=>{
+  e.preventDefault();const k=$('kin').value.trim();if(!k){$('kerr').textContent='Түлхүүрээ оруулна уу.';return}
+  $('kyes').disabled=true;$('kerr').textContent='Шалгаж байна…';
+  try{const r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'setOpen',key:k,open:kWant})})).json();
+    if(r.ok){OPEN=r.open;setOpenBtn();kClose()}else $('kerr').textContent=r.error==='bad_key'?'Түлхүүр буруу байна.':'Алдаа: '+(r.error||'')}
+  catch(err){$('kerr').textContent='Холболтын алдаа.'}
+  $('kyes').disabled=false});
 $('fs').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});
 if(DEMO){setCeleb(true);runDemo();}else{load();timer=setInterval(()=>{if(!document.hidden)load()},8000)}
 }
