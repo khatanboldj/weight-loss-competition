@@ -162,7 +162,7 @@ td.s{font-weight:700}
 <script src="viz.js?v=1"></script>
 <script>
 {
-const t=document.getElementById('tilt'),N=13,cols=getComputedStyle(t).gridTemplateColumns.split(' ').length||6,total=Math.ceil(70/cols)*cols,grid=[],used=new Array(N).fill(0);
+const t=document.getElementById('tilt'),N=19,cols=getComputedStyle(t).gridTemplateColumns.split(' ').length||6,total=Math.ceil(70/cols)*cols,grid=[],used=new Array(N).fill(0);
 for(let i=0;i<total;i++){const r=Math.floor(i/cols),c=i%cols,near=new Set();
   for(let dr=0;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){const rr=r-dr,cc=c+dc;if(rr<0||cc<0||cc>=cols||(dr===0&&dc>=0))continue;near.add(grid[rr*cols+cc])}
   let best=-1;for(let k=0;k<N;k++){const j=(k+i*7)%N;if(near.has(j))continue;if(best<0||used[j]<used[best])best=j}
