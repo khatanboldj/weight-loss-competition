@@ -14,6 +14,10 @@ function doGet(e) {
     if (!checkAdmin_(p.key)) return json_({ ok: false, error: 'bad_key' });
     return json_({ ok: true, open: isOpen_(), at: new Date().toISOString(), people: dataRows_().map(result_) });
   }
+  // Оролцогчдын (зөвхөн харах) самбар — түлхүүргүй
+  if (p.action === 'board') {
+    return json_({ ok: true, open: isOpen_(), at: new Date().toISOString(), people: dataRows_().map(result_) });
+  }
   // Оролцогчдод зөвхөн нэрсийн жагсаалт ба нээлттэй эсэх
   return json_({ ok: true, open: isOpen_(), openAt: OPEN_AT.toISOString(), people: dataRows_().map(r => ({ id: r.id, name: r.name })) });
 }

@@ -143,6 +143,7 @@ td.s{font-weight:700}
 .kbox input:focus{outline:2px solid #a4e34f;outline-offset:1px}
 .kerr{min-height:20px;margin:8px 0;color:#ff8a80;font-size:14px}.kact{display:flex;gap:10px;justify-content:flex-end}
 #copy:disabled{opacity:.45;cursor:not-allowed}
+.pub #openBtn,.pub .tools,.pub #celebBtn,.pub .qrbox{display:none!important}
 .celeb-btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(1);box-shadow:none}
 .celeb-btn{position:fixed;right:clamp(14px,2.5vw,32px);bottom:clamp(14px,2.5vw,28px);z-index:20;min-height:52px;padding:12px 22px;font:700 15px "Inter Tight",Inter,sans-serif;letter-spacing:.18em;color:#fff;background:rgba(14,15,17,.6);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .celeb-btn:hover{background:#2f8f3a;border-color:#2f8f3a}
@@ -194,7 +195,10 @@ const API='https://script.google.com/macros/s/AKfycbwbePstgPhHmlbaCTUtsBatTsnvLB
 const $=i=>document.getElementById(i),fx=WLViz.fx;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let KEY='',last='',prevDone=new Set(),first=true,timer=null;
-try{KEY=(new URLSearchParams(location.hash.slice(1))).get('key')||localStorage.getItem('wl_admin')||''}catch(e){}
+// Оролцогчдын (зөвхөн харах) самбар: dashboard.html?view — түлхүүргүй, удирдлагын товчгүй
+const PUB=new URLSearchParams(location.search).has('view');
+if(PUB)document.documentElement.classList.add('pub');
+try{KEY=PUB?'':((new URLSearchParams(location.hash.slice(1))).get('key')||localStorage.getItem('wl_admin')||'')}catch(e){}
 
 // Хэмжилт хүртэлх таймер (Улаанбаатарын цагаар 12/25 12:00)
 {const END=Date.parse('2026-12-25T12:00:00+08:00'),p=n=>String(n).padStart(2,'0');
@@ -206,13 +210,13 @@ try{KEY=(new URLSearchParams(location.hash.slice(1))).get('key')||localStorage.g
  tk();}
 
 async function load(){
-  if(!KEY){$('lock').hidden=false;return}
+  if(!KEY&&!PUB){$('lock').hidden=false;return}
   try{
-    const r=await (await fetch(API+'?action=all&key='+encodeURIComponent(KEY))).json();
+    const r=await (await fetch(PUB?API+'?action=board':API+'?action=all&key='+encodeURIComponent(KEY))).json();
     if(!r.ok){if(r.error==='bad_key'){KEY='';try{localStorage.removeItem('wl_admin')}catch(e){};$('lock').hidden=false;$('lmsg').textContent='Түлхүүр буруу байна.'}else $('upd').textContent='Алдаа: '+(r.error||'');return}
-    try{localStorage.setItem('wl_admin',KEY)}catch(e){}
+    if(!PUB)try{localStorage.setItem('wl_admin',KEY)}catch(e){}
     $('lock').hidden=true;
-    if(typeof r.open==='boolean'){OPEN=r.open;setOpenBtn()}
+    if(typeof r.open==='boolean'){OPEN=r.open;if(PUB)setCeleb(OPEN);else setOpenBtn()}
     if(r.people&&r.people.length&&r.people[0].w0===undefined){$('headline').textContent='Apps Script шинэчлэгдээгүй байна';$('sub').textContent='Google Sheet → Extensions → Apps Script дээр шинэ кодыг тавиад Deploy → Manage deployments → New version хийнэ үү.';return}
     $('upd').textContent='Сүүлд шинэчилсэн: '+new Date().toLocaleTimeString('mn-MN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · 8 сек тутам';
     const sig=JSON.stringify(r.people);
