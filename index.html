@@ -10,6 +10,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5b5f66,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--acc:#ff4f00}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
 h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
 h1{font-size:clamp(32px,6vw,48px);margin:14px 0 8px}
@@ -48,7 +49,7 @@ label{display:block;font-size:14px;font-weight:500;margin:0 0 6px}
 .gr span,.gr small{font-size:13px;color:var(--mute)}.gr small{display:block;margin-top:2px}
 .calc{border:1px solid var(--line);background:light-dark(#eeeff1,#18191c);padding:18px}
 .calc-h{font:600 18px "Inter Tight",sans-serif;margin-bottom:12px}.calc-h span{font:400 13px Inter,sans-serif;color:var(--mute)}
-.crow{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
+.crow{display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 10px;align-items:start;margin-bottom:12px}.crow .cl{padding-top:12px}.mh{display:block;font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.35}
 .cl{font-size:15px;font-weight:500;margin:0}
 .u{position:relative}.u input{padding-right:52px}.u i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:14px;color:var(--mute);pointer-events:none}
 .seg{display:flex;gap:18px;flex-wrap:wrap}.seg label{display:flex;align-items:center;gap:6px;margin:0;font-size:15px;min-height:44px;cursor:pointer}.seg input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
@@ -92,15 +93,15 @@ footer{padding:32px 0 48px;font-size:13px;color:var(--mute)}
           <div class="crow"><span class="cl">Хүйс</span><div class="seg" role="radiogroup">
             <label><input type="radio" name="sex" id="sexM" value="m" checked> Эрэгтэй</label>
             <label><input type="radio" name="sex" id="sexF" value="f"> Эмэгтэй</label></div></div>
-          <div class="crow"><label class="cl" for="age">Нас</label><div class="u"><input id="age" type="number" inputmode="numeric" min="15" max="99"><i>нас</i></div></div>
-          <div class="crow"><label class="cl" for="w1">Жин</label><div class="u"><input id="w1" type="number" inputmode="decimal" step="0.1"><i>кг</i></div></div>
-          <div class="crow"><label class="cl" for="ht">Өндөр</label><div class="u"><input id="ht" type="number" inputmode="decimal" step="0.1"><i>см</i></div></div>
-          <div class="crow"><label class="cl" for="nk">Хүзүү</label><div class="u"><input id="nk" type="number" inputmode="decimal" step="0.1"><i>см</i></div></div>
-          <div class="crow"><label class="cl" for="c1">Бүсэлхий</label><div class="u"><input id="c1" type="number" inputmode="decimal" step="0.1"><i>см</i></div></div>
-          <div class="crow" id="hipRow" hidden><label class="cl" for="hp">Ташаа</label><div class="u"><input id="hp" type="number" inputmode="decimal" step="0.1"><i>см</i></div></div>
+          <div class="crow"><label class="cl" for="age">Нас</label><div class="u"><input id="age" type="number" inputmode="numeric" min="15" max="99"><i>нас</i><small class="mh">Бүтэн насаа оруулна</small></div></div>
+          <div class="crow"><label class="cl" for="w1">Жин</label><div class="u"><input id="w1" type="number" inputmode="decimal" step="0.1"><i>кг</i><small class="mh">Өглөө өлөн үедээ, хөнгөн хувцастай жинлүүлнэ</small></div></div>
+          <div class="crow"><label class="cl" for="ht">Өндөр</label><div class="u"><input id="ht" type="number" inputmode="decimal" step="0.1"><i>см</i><small class="mh">Гутлаа тайлж, хананд нуруугаа наан зогсож хэмжинэ</small></div></div>
+          <div class="crow"><label class="cl" for="nk">Хүзүү</label><div class="u"><input id="nk" type="number" inputmode="decimal" step="0.1"><i>см</i><small class="mh">Мөгөөрсний (адамын алим) яг доогуур, туузаа хэвтээ байлгаж хэмжинэ</small></div></div>
+          <div class="crow"><label class="cl" for="c1">Бүсэлхий</label><div class="u"><input id="c1" type="number" inputmode="decimal" step="0.1"><i>см</i><small class="mh">Эрэгтэй: хүйсний түвшинд. Эмэгтэй: бүсэлхийн хамгийн нарийн хэсгээр. Гэдсээ татахгүй, амьсгалаа гаргасны дараа</small></div></div>
+          <div class="crow" id="hipRow" hidden><label class="cl" for="hp">Ташаа</label><div class="u"><input id="hp" type="number" inputmode="decimal" step="0.1"><i>см</i><small class="mh">Өгзөгний хамгийн өргөн хэсгээр хэвтээ хэмжинэ</small></div></div>
           <div class="tools" style="justify-content:center"><button class="btn calcb" id="calc" type="button">Calculate ▶</button><button class="btn ghost" id="reset" type="button">Clear</button></div>
           <div class="bf" id="bfOut" hidden>Биеийн өөх: <b id="bfVal">–</b></div>
-          <p class="hint">Хүзүүг мөгөөрсний доогуур, бүсэлхийг хүйсний түвшинд (эрэгтэй) эсвэл хамгийн нарийн хэсгээр (эмэгтэй), ташааг хамгийн өргөн хэсгээр хэмжинэ.</p>
+          <p class="hint">Уян соронзон метр (тууз) ашиглаж, арьсанд наалдуулах боловч чангалахгүй хэмжинэ. Анхны хэмжилттэй ижил нөхцөлд хэмжвэл илүү үнэн зөв гарна.</p>
         </div>
         <input id="f1" type="hidden">
         <div class="tools"><button class="btn" id="save" type="submit" disabled>Хадгалах</button><button class="btn ghost" id="clr" type="button" hidden>Хадгалсныг устгах</button></div>
