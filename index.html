@@ -54,6 +54,7 @@ label{display:block;font-size:14px;font-weight:500;margin:0 0 6px}
 .u{position:relative}.u input{padding-right:52px}.u i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:14px;color:var(--mute);pointer-events:none}
 .seg{display:flex;gap:18px;flex-wrap:wrap}.seg label{display:flex;align-items:center;gap:6px;margin:0;font-size:15px;min-height:44px;cursor:pointer}.seg input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
 .calcb{background:#3b7a2a}
+input.bad{border:2px solid #d93a00;background:light-dark(#fff1ec,#2a1a14)}
 .bf{margin-top:14px;padding:14px;text-align:center;background:var(--bg);border:2px solid #3b7a2a;font-size:18px}.bf b{font:700 28px "Inter Tight",sans-serif;color:#3b7a2a}
 .hint{font-size:13px;color:var(--mute);margin:12px 0 0}
 .scroll{overflow-x:auto}
@@ -109,6 +110,7 @@ footer{padding:32px 0 48px;font-size:13px;color:var(--mute)}
           <div class="crow"><label class="cl" for="c1">Эцсийн бүсэлхий</label><div class="u"><input id="c1" type="number" inputmode="decimal" step="0.1"><i>см</i></div><small class="mh">Эрэгтэй: хүйсний түвшинд. Эмэгтэй: бүсэлхийн хамгийн нарийн хэсгээр. Гэдсээ татахгүй, амьсгалаа гаргасны дараа</small></div>
           <div class="crow" id="hipRow" hidden><label class="cl" for="hp">Ташаа</label><div class="u"><input id="hp" type="number" inputmode="decimal" step="0.1"><i>см</i></div><small class="mh">Өгзөгний хамгийн өргөн хэсгээр хэвтээ хэмжинэ</small></div>
           <div class="tools" style="justify-content:center"><button class="btn calcb" id="calc" type="button">Calculate ▶</button><button class="btn ghost" id="reset" type="button">Clear</button></div>
+          <div class="msg err" id="calcMsg" role="alert" style="text-align:center"></div>
           <div class="bf" id="bfOut" hidden>Биеийн өөх: <b id="bfVal">–</b></div>
           <p class="hint">Уян соронзон метр (тууз) ашиглаж, арьсанд наалдуулах боловч чангалахгүй хэмжинэ. Анхны хэмжилттэй ижил нөхцөлд хэмжвэл илүү үнэн зөв гарна.</p>
         </div>
@@ -200,20 +202,24 @@ function showScore(w1,f1,c1,saved){
 }
 function sexUI(){$('hipRow').hidden=!$('sexF').checked}
 ['sexM','sexF'].forEach(i=>$(i).addEventListener('change',()=>{sexUI();invalidate()}));
-function invalidate(){$('f1').value='';$('bfOut').hidden=true;$('save').disabled=true;if(!cur||!cur.done)$('res').hidden=true;else showScore(cur.w1,cur.f1,cur.c1,true)}
-['age','w1','ht','nk','c1','hp'].forEach(i=>$(i).addEventListener('input',invalidate));
+function invalidate(){$('calcMsg').textContent='';$('f1').value='';$('bfOut').hidden=true;$('save').disabled=true;if(!cur||!cur.done)$('res').hidden=true;else showScore(cur.w1,cur.f1,cur.c1,true)}
+['age','w1','ht','nk','c1','hp'].forEach(i=>$(i).addEventListener('input',()=>{$(i).classList.remove('bad');invalidate()}));
+const LIM={age:[15,99,'Нас'],w1:[20,300,'Эцсийн жин'],ht:[120,230,'Өндөр'],nk:[25,60,'Хүзүү'],c1:[50,200,'Эцсийн бүсэлхий'],hp:[60,200,'Ташаа']};
 function navy(){
-  const f=$('sexF').checked,a=num($('age').value),w=num($('w1').value),h=num($('ht').value),n=num($('nk').value),c=num($('c1').value),p=num($('hp').value);
-  if([a,w,h,n,c].some(v=>v==null)||(f&&p==null))return {err:'Бүх талбарыг бөглөнө үү.'};
-  if(a<15||a>99||w<20||w>300||h<120||h>230||n<20||n>70||c<30||c>200||(f&&(p<50||p>200)))return {err:'Тоо хэт их эсвэл бага байна — шалгана уу.'};
+  const f=$('sexF').checked,ids=['age','w1','ht','nk','c1'].concat(f?['hp']:[]);
+  document.querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'));
+  for(const i of ids){const v=num($(i).value),[lo,hi,nm]=LIM[i];
+    if(v==null){$(i).classList.add('bad');$(i).focus();return {err:nm+' талбарыг бөглөнө үү.'}}
+    if(v<lo||v>hi){$(i).classList.add('bad');$(i).focus();return {err:nm+' '+fx(v,1)+' гэж оруулсан байна — '+lo+'–'+hi+' хооронд байх ёстой. Дахин хэмжиж шалгана уу.'}}}
+  const h=num($('ht').value),n=num($('nk').value),c=num($('c1').value),p=num($('hp').value);
   const d=f?c+p-n:c-n;if(d<=0)return {err:'Бүсэлхий хүзүүнээс их байх ёстой.'};
   const bf=f?495/(1.29579-0.35004*Math.log10(d)+0.22100*Math.log10(h))-450:495/(1.0324-0.19077*Math.log10(d)+0.15456*Math.log10(h))-450;
-  if(!(bf>=2&&bf<=70))return {err:'Тооцоолол бодит бус гарлаа — хэмжээсээ шалгана уу.'};
+  if(!(bf>=2&&bf<=70))return {err:'Тооцоолол бодит бус гарлаа ('+fx(bf,1)+'%) — хүзүү, бүсэлхийгээ дахин хэмжиж шалгана уу.'};
   return {bf:Math.round(bf*10)/10};
 }
 $('calc').addEventListener('click',()=>{
-  const r=navy(),m=$('msg');m.className='msg';
-  if(r.err){m.className='msg err';m.textContent=r.err;invalidate();return}
+  const r=navy(),m=$('calcMsg');$('msg').textContent='';
+  if(r.err){invalidate();m.textContent=r.err;return}
   m.textContent='';$('f1').value=r.bf;$('bfVal').textContent=fx(r.bf,1)+'%';$('bfOut').hidden=false;$('save').disabled=false;showScore(num($('w1').value),r.bf,num($('c1').value),false);
 });
 $('reset').addEventListener('click',()=>{['age','w1','ht','nk','c1','hp'].forEach(k=>$(k).value='');invalidate();$('msg').textContent=''});
