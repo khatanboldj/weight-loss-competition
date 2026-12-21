@@ -26,8 +26,9 @@
   function render() {
     const playing = cur && !cur.paused;
     btn.className = 'music-btn ' + (muted ? 'off' : 'on');
-    btn.innerHTML = `<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>${muted ? 'Хөгжим тоглуулах' : (playing ? 'Хөгжим унтраах' : 'Хөгжим тоглуулах')}</span>`;
-    btn.setAttribute('aria-label', muted ? 'Хөгжим асаах' : 'Хөгжим унтраах');
+    const label = (!muted && playing) ? 'Хөгжим унтраах' : 'Хөгжим тоглуулах';
+    btn.innerHTML = `<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>${label}</span>`;
+    btn.setAttribute('aria-pressed', String(!muted && !!playing));
   }
   function get(src) {
     if (!tracks[src]) {
