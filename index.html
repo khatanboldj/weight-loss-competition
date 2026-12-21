@@ -46,6 +46,15 @@ label{display:block;font-size:14px;font-weight:500;margin:0 0 6px}
 .gr div{background:var(--bg);padding:16px 20px}
 .gr b{display:block;font:700 clamp(26px,4vw,34px)/1.1 "Inter Tight",sans-serif}
 .gr span,.gr small{font-size:13px;color:var(--mute)}.gr small{display:block;margin-top:2px}
+.calc{border:1px solid var(--line);background:light-dark(#eeeff1,#18191c);padding:18px}
+.calc-h{font:600 18px "Inter Tight",sans-serif;margin-bottom:12px}.calc-h span{font:400 13px Inter,sans-serif;color:var(--mute)}
+.crow{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
+.cl{font-size:15px;font-weight:500;margin:0}
+.u{position:relative}.u input{padding-right:52px}.u i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:14px;color:var(--mute);pointer-events:none}
+.seg{display:flex;gap:18px;flex-wrap:wrap}.seg label{display:flex;align-items:center;gap:6px;margin:0;font-size:15px;min-height:44px;cursor:pointer}.seg input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
+.calcb{background:#3b7a2a}
+.bf{margin-top:14px;padding:14px;text-align:center;background:var(--bg);border:2px solid #3b7a2a;font-size:18px}.bf b{font:700 28px "Inter Tight",sans-serif;color:#3b7a2a}
+.hint{font-size:13px;color:var(--mute);margin:12px 0 0}
 footer{padding:32px 0 48px;font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -78,13 +87,24 @@ footer{padding:32px 0 48px;font-size:13px;color:var(--mute)}
       <div class="who"><h2 id="eName"></h2><button class="link" type="button" data-back>Гарах</button></div>
       <div class="start" id="startInfo"></div>
       <form id="f" novalidate>
-        <div class="three">
-          <div><label for="w1">Эцсийн жин (кг)</label><input id="w1" type="number" inputmode="decimal" step="0.1"></div>
-          <div><label for="f1">Эцсийн өөх (%)</label><input id="f1" type="number" inputmode="decimal" step="0.1"></div>
-          <div><label for="c1">Эцсийн бүсэлхий (см)</label><input id="c1" type="number" inputmode="decimal" step="0.1"></div>
+        <div class="calc">
+          <div class="calc-h">Биеийн өөхний тооцоолуур <span>(US Navy арга)</span></div>
+          <div class="crow"><span class="cl">Хүйс</span><div class="seg" role="radiogroup">
+            <label><input type="radio" name="sex" id="sexM" value="m" checked> Эрэгтэй</label>
+            <label><input type="radio" name="sex" id="sexF" value="f"> Эмэгтэй</label></div></div>
+          <div class="crow"><label class="cl" for="age">Нас</label><div class="u"><input id="age" type="number" inputmode="numeric" min="15" max="99"><i>нас</i></div></div>
+          <div class="crow"><label class="cl" for="w1">Жин</label><div class="u"><input id="w1" type="number" inputmode="decimal" step="0.1"><i>кг</i></div></div>
+          <div class="crow"><label class="cl" for="ht">Өндөр</label><div class="u"><input id="ht" type="number" inputmode="decimal" step="0.1"><i>см</i></div></div>
+          <div class="crow"><label class="cl" for="nk">Хүзүү</label><div class="u"><input id="nk" type="number" inputmode="decimal" step="0.1"><i>см</i></div></div>
+          <div class="crow"><label class="cl" for="c1">Бүсэлхий</label><div class="u"><input id="c1" type="number" inputmode="decimal" step="0.1"><i>см</i></div></div>
+          <div class="crow" id="hipRow" hidden><label class="cl" for="hp">Ташаа</label><div class="u"><input id="hp" type="number" inputmode="decimal" step="0.1"><i>см</i></div></div>
+          <div class="tools" style="justify-content:center"><button class="btn calcb" id="calc" type="button">Calculate ▶</button><button class="btn ghost" id="reset" type="button">Clear</button></div>
+          <div class="bf" id="bfOut" hidden>Биеийн өөх: <b id="bfVal">–</b></div>
+          <p class="hint">Хүзүүг мөгөөрсний доогуур, бүсэлхийг хүйсний түвшинд (эрэгтэй) эсвэл хамгийн нарийн хэсгээр (эмэгтэй), ташааг хамгийн өргөн хэсгээр хэмжинэ.</p>
         </div>
-        <div class="tools"><button class="btn" id="save" type="submit">Хадгалах</button><button class="btn ghost" id="clr" type="button" hidden>Арилгах (Clear)</button></div>
-        <div class="confirm" id="cfm" hidden><span>Таны оруулсан хэмжээс устана. Итгэлтэй байна уу?</span><button class="btn" id="cYes" type="button">Тийм, арилгах</button><button class="btn ghost" id="cNo" type="button">Болих</button></div>
+        <input id="f1" type="hidden">
+        <div class="tools"><button class="btn" id="save" type="submit" disabled>Хадгалах</button><button class="btn ghost" id="clr" type="button" hidden>Хадгалсныг устгах</button></div>
+        <div class="confirm" id="cfm" hidden><span>Таны хадгалсан хэмжээс устана. Итгэлтэй байна уу?</span><button class="btn" id="cYes" type="button">Тийм, арилгах</button><button class="btn ghost" id="cNo" type="button">Болих</button></div>
         <div class="msg" id="msg" role="status"></div>
       </form>
     </div>
@@ -149,6 +169,8 @@ function fill(){
   $('eName').textContent=cur.name;
   $('startInfo').innerHTML=`<div>Эхний жин<b>${fx(cur.w0,1)} кг</b></div><div>Эхний өөх<b>${fx(cur.f0,1)}%</b></div><div>Эхний бүсэлхий<b>${fx(cur.c0,1)} см</b></div>`;
   ['w1','f1','c1'].forEach(k=>$(k).value=cur[k]??'');
+  try{const x=JSON.parse(localStorage.getItem('wl_'+cur.id)||'{}');if(x.sex==='f')$('sexF').checked=true;else $('sexM').checked=true;['age','ht','nk','hp'].forEach(k=>$(k).value=x[k]??'')}catch(e){}
+  sexUI();if(cur.f1!=null){$('bfVal').textContent=fx(cur.f1,1)+'%';$('bfOut').hidden=false;$('save').disabled=false}else{$('bfOut').hidden=true;$('save').disabled=true}
   $('clr').hidden=!cur.done;$('cfm').hidden=true;
   $('res').hidden=!cur.done;
   if(cur.done){
@@ -163,15 +185,37 @@ function fill(){
   }
 }
 
+function sexUI(){$('hipRow').hidden=!$('sexF').checked}
+['sexM','sexF'].forEach(i=>$(i).addEventListener('change',()=>{sexUI();invalidate()}));
+function invalidate(){$('f1').value='';$('bfOut').hidden=true;$('save').disabled=true}
+['age','w1','ht','nk','c1','hp'].forEach(i=>$(i).addEventListener('input',invalidate));
+function navy(){
+  const f=$('sexF').checked,a=num($('age').value),w=num($('w1').value),h=num($('ht').value),n=num($('nk').value),c=num($('c1').value),p=num($('hp').value);
+  if([a,w,h,n,c].some(v=>v==null)||(f&&p==null))return {err:'Бүх талбарыг бөглөнө үү.'};
+  if(a<15||a>99||w<20||w>300||h<120||h>230||n<20||n>70||c<30||c>200||(f&&(p<50||p>200)))return {err:'Тоо хэт их эсвэл бага байна — шалгана уу.'};
+  const d=f?c+p-n:c-n;if(d<=0)return {err:'Бүсэлхий хүзүүнээс их байх ёстой.'};
+  const bf=f?495/(1.29579-0.35004*Math.log10(d)+0.22100*Math.log10(h))-450:495/(1.0324-0.19077*Math.log10(d)+0.15456*Math.log10(h))-450;
+  if(!(bf>=2&&bf<=70))return {err:'Тооцоолол бодит бус гарлаа — хэмжээсээ шалгана уу.'};
+  return {bf:Math.round(bf*10)/10};
+}
+$('calc').addEventListener('click',()=>{
+  const r=navy(),m=$('msg');m.className='msg';
+  if(r.err){m.className='msg err';m.textContent=r.err;invalidate();return}
+  m.textContent='';$('f1').value=r.bf;$('bfVal').textContent=fx(r.bf,1)+'%';$('bfOut').hidden=false;$('save').disabled=false;
+});
+$('reset').addEventListener('click',()=>{['age','w1','ht','nk','c1','hp'].forEach(k=>$(k).value='');invalidate();$('msg').textContent=''});
+
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const m=$('msg');m.className='msg';
   const v={w1:num($('w1').value),f1:num($('f1').value),c1:num($('c1').value)};
-  if(v.w1==null||v.f1==null||v.c1==null){m.textContent=ERR.missing;return}
+  if(v.f1==null){m.textContent='Эхлээд Calculate дарж өөхний хувиа тооцоолно уу.';return}
+  if(v.w1==null||v.c1==null){m.textContent=ERR.missing;return}
+  try{localStorage.setItem('wl_'+sel.id,JSON.stringify({sex:$('sexF').checked?'f':'m',age:$('age').value,ht:$('ht').value,nk:$('nk').value,hp:$('hp').value}))}catch(e){}
   if(v.w1<20||v.w1>300||v.f1<2||v.f1>70||v.c1<30||v.c1>200){m.textContent=ERR.range;return}
   $('save').disabled=true;m.textContent='Хадгалж байна…';
   try{const r=await call({action:'save',id:sel.id,code,...v});
-    if(r.ok){cur=r.person;fill();m.textContent='Хадгалагдлаа ✓'}else{m.className='msg err';m.textContent=ERR[r.error]||'Хадгалж чадсангүй.'}
+    if(r.ok){cur=r.person;fill();m.textContent='Хадгалагдлаа ✓ Таны өөх: '+fx(cur.f1,1)+'%'}else{m.className='msg err';m.textContent=ERR[r.error]||'Хадгалж чадсангүй.'}
   }catch(err){m.className='msg err';m.textContent='Холболтын алдаа. Дахин оролдоно уу.'}
   $('save').disabled=false;
 });
