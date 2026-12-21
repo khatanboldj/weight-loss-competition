@@ -42,8 +42,9 @@
   function tryPlay() { if (cur && !muted && cur.paused) cur.play().catch(() => {}); render(); }
 
   window.WLMusic = {
-    play(src, fromStart) {
+    play(src, fromStart, vol) {
       const a = get(src);
+      a.volume = vol == null ? 1 : vol;
       if (cur && cur !== a) { cur.pause(); }
       if (fromStart) a.currentTime = 0;
       cur = a; tryPlay();
