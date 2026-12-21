@@ -220,6 +220,29 @@ function render(ps){
   $('tblBox').hidden=false;
   $('tb').innerHTML=ps.map(p=>`<tr><td>${p.rank??'–'}</td><td>${esc(p.name)}</td><td>${p.sex==='f'?'Эм':p.sex==='m'?'Эр':'–'}</td><td>${fx(p.age,0)}</td><td>${fx(p.ht,1)}</td><td>${fx(p.w0,1)}</td><td>${fx(p.w1,1)}</td><td>${fx(p.wl)}</td><td>${fx(p.f0,1)}</td><td>${fx(p.f1,1)}</td><td>${fx(p.fl)}</td><td>${fx(p.c0,1)}</td><td>${fx(p.c1,1)}</td><td>${fx(p.cl)}</td><td>${fx(p.nk,1)}</td><td>${fx(p.hp,1)}</td><td class="s">${fx(p.score)}</td><td>${esc(p.at||'–')}</td></tr>`).join('');
 }
+
+/* ---------- DEMO mode: dashboard.html?demo=1 (sample data, nothing is saved) ---------- */
+const DEMO=new URLSearchParams(location.search).has('demo');
+function navyBF(sex,ht,nk,c,hp){const d=sex==='f'?c+hp-nk:c-nk;return Math.round((sex==='f'?495/(1.29579-0.35004*Math.log10(d)+0.221*Math.log10(ht))-450:495/(1.0324-0.19077*Math.log10(d)+0.15456*Math.log10(ht))-450)*10)/10}
+const SAMPLE=[
+ {id:'p1',name:'Ж.Хатанболд',sex:'m',age:41,ht:171,nk:40,hp:null,w0:94,f0:32.1,c0:112,w1:88,c1:101},
+ {id:'p2',name:'Б.Гантулга',sex:'f',age:35,ht:162,nk:32,hp:98,w0:68,f0:31.1,c0:80,w1:63,c1:74},
+ {id:'p3',name:'Д.Лхамжав',sex:'f',age:30,ht:158,nk:30,hp:90,w0:56,f0:27.8,c0:73,w1:53.5,c1:69},
+ {id:'p4',name:'Б.Төгсөө',sex:'f',age:45,ht:165,nk:35,hp:110,w0:80,f0:46.1,c0:103,w1:74,c1:95},
+ {id:'p5',name:'Г.Орхонтунгалаг',sex:'f',age:38,ht:160,nk:31,hp:96,w0:63,f0:32.4,c0:77,w1:60,c1:73}];
+function demoRow(p,filled){
+  const r={...p,at:filled?'2026-12-25 10:'+String(10+SAMPLE.indexOf(p)*7).padStart(2,'0'):'',done:filled};
+  if(!filled){Object.assign(r,{w1:null,f1:null,c1:null,wl:null,fl:null,cl:null,score:null});return r}
+  r.f1=navyBF(p.sex,p.ht,p.nk,p.c1,p.hp);r.wl=(p.w0-p.w1)/p.w0*100;r.fl=p.f0-r.f1;r.cl=(p.c0-p.c1)/p.c0*100;r.score=r.wl*.5+r.fl*.3+r.cl*.2;return r;
+}
+function runDemo(){
+  $('lock').hidden=true;
+  const order=['p3','p1','p5','p2','p4'];let n=0;
+  const step=()=>{const done=new Set(order.slice(0,n));$('upd').textContent='ЖИШЭЭ ӨГӨГДӨЛ — Google Sheet-д юу ч хадгалагдаагүй';
+    render(SAMPLE.map(p=>demoRow(p,done.has(p.id))));if(n<order.length){n++;setTimeout(step,n===1?1500:3500)}};
+  step();
+}
+
 $('lock').addEventListener('submit',e=>{e.preventDefault();KEY=$('key').value.trim();$('lmsg').textContent='Шалгаж байна…';load()});
 $('refresh').addEventListener('click',load);
 $('copy').addEventListener('click',async()=>{
@@ -228,7 +251,7 @@ $('copy').addEventListener('click',async()=>{
 });
 try{new QRCode($('qr'),{text:'https://khatanboldj.github.io/weight-loss-competition/',width:232,height:232,correctLevel:QRCode.CorrectLevel.M})}catch(e){document.querySelector('.qrbox').hidden=true}
 $('fs').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});
-load();timer=setInterval(()=>{if(!document.hidden)load()},8000);
+if(DEMO)runDemo();else{load();timer=setInterval(()=>{if(!document.hidden)load()},8000)}
 }
 
 {
