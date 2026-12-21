@@ -121,7 +121,7 @@ td.s{font-weight:700}
   <div class="scroll"><table id="t"><thead><tr>
     <th>Байр</th><th>Нэр</th><th>Хүйс</th><th>Нас</th><th>Өндөр</th><th>Эхний жин</th><th>Эцсийн жин</th><th>Жин %</th><th>Эхний өөх</th><th>Эцсийн өөх</th><th>Өөх өөрчлөлт</th><th>Эхний бүсэлхий</th><th>Эцсийн бүсэлхий</th><th>Бүсэлхий %</th><th>Хүзүү</th><th>Ташаа</th><th>Оноо</th><th>Оруулсан</th>
   </tr></thead><tbody id="tb"></tbody></table></div>
-  <div class="tools"><button class="btn ghost" id="copy" type="button">Хүснэгт хуулах (Excel/Sheets)</button><span id="cmsg"></span></div>
+  <div class="tools"><button class="btn ghost" id="copy" type="button" disabled title="Бөглөх хэсэг нээгдсэний дараа идэвхжинэ">🔒 Хүснэгт хуулах (Excel/Sheets)</button><span id="cmsg"></span></div>
 </section>
 
 <form class="lock" id="lock" hidden novalidate>
@@ -141,6 +141,7 @@ td.s{font-weight:700}
 .kbox input{width:100%;min-height:46px;padding:10px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.4);color:#fff;box-sizing:border-box}
 .kbox input:focus{outline:2px solid #a4e34f;outline-offset:1px}
 .kerr{min-height:20px;margin:8px 0;color:#ff8a80;font-size:14px}.kact{display:flex;gap:10px;justify-content:flex-end}
+#copy:disabled{opacity:.45;cursor:not-allowed}
 .celeb-btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(1);box-shadow:none}
 .celeb-btn{position:fixed;right:clamp(14px,2.5vw,32px);bottom:clamp(14px,2.5vw,28px);z-index:20;min-height:52px;padding:12px 22px;font:700 15px "Inter Tight",Inter,sans-serif;letter-spacing:.18em;color:#fff;background:rgba(14,15,17,.6);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .celeb-btn:hover{background:#2f8f3a;border-color:#2f8f3a}
@@ -280,7 +281,7 @@ $('copy').addEventListener('click',async()=>{
 });
 try{new QRCode($('qr'),{text:'https://khatanboldj.github.io/weight-loss-competition/',width:232,height:232,correctLevel:QRCode.CorrectLevel.M})}catch(e){document.querySelector('.qrbox').hidden=true}
 var OPEN=false;
-function setCeleb(on){const cb=$('celebBtn');cb.disabled=!on;cb.textContent=(on?'':'🔒 ')+"LET'S CELEBRATE";cb.title=on?'':'Бөглөх хэсэг нээгдсэний дараа идэвхжинэ'}
+function setCeleb(on){const cp=$('copy');cp.disabled=!on;cp.textContent=(on?'':'🔒 ')+'Хүснэгт хуулах (Excel/Sheets)';cp.title=on?'':'Бөглөх хэсэг нээгдсэний дараа идэвхжинэ';const cb=$('celebBtn');cb.disabled=!on;cb.textContent=(on?'':'🔒 ')+"LET'S CELEBRATE";cb.title=on?'':'Бөглөх хэсэг нээгдсэний дараа идэвхжинэ'}
 function setOpenBtn(){setCeleb(OPEN);const b=$('openBtn');b.hidden=false;b.textContent=OPEN?'🔓 Бөглөх нээлттэй · Хаах':'🔒 Бөглөхийг нээх';b.classList.toggle('on',OPEN)}
 // Нээх / хаах бүрт түлхүүрийг заавал дахин оруулна (том дэлгэцэн дээр хэн ч дарж болохгүй)
 let kWant=false;
