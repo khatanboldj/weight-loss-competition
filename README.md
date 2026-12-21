@@ -3,7 +3,7 @@
 Оролцогчид эцсийн хэмжээсээ (жин, биеийн өөхний %, бүсэлхий) бөглөх хуудас.
 
 - `index.html` — бөглөх хуудас (GitHub Pages)
-- `config.js` — Google Apps Script Web app-ийн URL
+- Apps Script-ийн Web app URL нь `index.html` дотор (SCRIPT_URL)
 - `apps-script/Code.gs` — Google Sheet-д бичдэг скрипт
 
 Оноо = Жин хасалт % × 0.5 + Өөхний бууралт × 0.3 + Бүсэлхий бууралт % × 0.2
