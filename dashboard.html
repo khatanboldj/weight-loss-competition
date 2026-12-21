@@ -263,7 +263,7 @@ $('copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(rows);$('cmsg').textContent='Хуулагдлаа ✓'}catch(e){$('cmsg').textContent='Хуулж чадсангүй'}
 });
 try{new QRCode($('qr'),{text:'https://khatanboldj.github.io/weight-loss-competition/',width:232,height:232,correctLevel:QRCode.CorrectLevel.M})}catch(e){document.querySelector('.qrbox').hidden=true}
-let OPEN=false;
+var OPEN=false;
 function setOpenBtn(){const b=$('openBtn');b.hidden=false;b.textContent=OPEN?'🔓 Бөглөх нээлттэй · Хаах':'🔒 Бөглөхийг нээх';b.classList.toggle('on',OPEN)}
 $('openBtn').addEventListener('click',async()=>{
   const b=$('openBtn'),want=!OPEN;
