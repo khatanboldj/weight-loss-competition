@@ -143,7 +143,6 @@ td.s{font-weight:700}
 .kbox input:focus{outline:2px solid #a4e34f;outline-offset:1px}
 .kerr{min-height:20px;margin:8px 0;color:#ff8a80;font-size:14px}.kact{display:flex;gap:10px;justify-content:flex-end}
 #copy:disabled{opacity:.45;cursor:not-allowed}
-.pub #openBtn,.pub .tools,.pub #celebBtn,.pub .qrbox{display:none!important}
 .celeb-btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(1);box-shadow:none}
 .celeb-btn{position:fixed;right:clamp(14px,2.5vw,32px);bottom:clamp(14px,2.5vw,28px);z-index:20;min-height:52px;padding:12px 22px;font:700 15px "Inter Tight",Inter,sans-serif;letter-spacing:.18em;color:#fff;background:rgba(14,15,17,.6);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .celeb-btn:hover{background:#2f8f3a;border-color:#2f8f3a}
@@ -216,7 +215,7 @@ async function load(){
     if(!r.ok){if(r.error==='bad_key'){KEY='';try{localStorage.removeItem('wl_admin')}catch(e){};$('lock').hidden=false;$('lmsg').textContent='Түлхүүр буруу байна.'}else $('upd').textContent='Алдаа: '+(r.error||'');return}
     if(!PUB)try{localStorage.setItem('wl_admin',KEY)}catch(e){}
     $('lock').hidden=true;
-    if(typeof r.open==='boolean'){OPEN=r.open;if(PUB)setCeleb(OPEN);else setOpenBtn()}
+    if(typeof r.open==='boolean'){OPEN=r.open;setOpenBtn()}
     if(r.people&&r.people.length&&r.people[0].w0===undefined){$('headline').textContent='Apps Script шинэчлэгдээгүй байна';$('sub').textContent='Google Sheet → Extensions → Apps Script дээр шинэ кодыг тавиад Deploy → Manage deployments → New version хийнэ үү.';return}
     $('upd').textContent='Сүүлд шинэчилсэн: '+new Date().toLocaleTimeString('mn-MN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · 8 сек тутам';
     const sig=JSON.stringify(r.people);
