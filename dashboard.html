@@ -135,6 +135,7 @@ td.s{font-weight:700}
 
 
 <style>
+.celeb-btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(1);box-shadow:none}
 .celeb-btn{position:fixed;right:clamp(14px,2.5vw,32px);bottom:clamp(14px,2.5vw,28px);z-index:20;min-height:52px;padding:12px 22px;font:700 15px "Inter Tight",Inter,sans-serif;letter-spacing:.18em;color:#fff;background:rgba(14,15,17,.6);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .celeb-btn:hover{background:#2f8f3a;border-color:#2f8f3a}
 .celeb{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:#0b0c0e;animation:cin .7s ease}
@@ -152,7 +153,7 @@ td.s{font-weight:700}
 @keyframes gin{from{opacity:0;transform:translateY(30px) scale(.94)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.celeb,.celeb .glass,.celeb::before,.celeb::after,.celeb .gt{animation:none}}
 </style>
-<button class="celeb-btn" id="celebBtn" type="button">LET'S CELEBRATE</button>
+<button class="celeb-btn" id="celebBtn" type="button" disabled title="Бөглөх хэсэг нээгдсэний дараа идэвхжинэ">🔒 LET'S CELEBRATE</button>
 <div class="celeb" id="celeb" hidden role="dialog" aria-modal="true" aria-label="Баяр">
   <button class="x" id="celebX" type="button" aria-label="Хаах">×</button>
   <div class="glass"><span class="eb">АНҮГ · ЖИН ХАСАХ УРАЛДААН</span><h2>ЗА ЯАХ ЮМ МАНАЙХААН</h2><p class="gt">Gin &amp; Tonic OPSOYO</p></div>
@@ -264,7 +265,8 @@ $('copy').addEventListener('click',async()=>{
 });
 try{new QRCode($('qr'),{text:'https://khatanboldj.github.io/weight-loss-competition/',width:232,height:232,correctLevel:QRCode.CorrectLevel.M})}catch(e){document.querySelector('.qrbox').hidden=true}
 var OPEN=false;
-function setOpenBtn(){const b=$('openBtn');b.hidden=false;b.textContent=OPEN?'🔓 Бөглөх нээлттэй · Хаах':'🔒 Бөглөхийг нээх';b.classList.toggle('on',OPEN)}
+function setCeleb(on){const cb=$('celebBtn');cb.disabled=!on;cb.textContent=(on?'':'🔒 ')+"LET'S CELEBRATE";cb.title=on?'':'Бөглөх хэсэг нээгдсэний дараа идэвхжинэ'}
+function setOpenBtn(){setCeleb(OPEN);const b=$('openBtn');b.hidden=false;b.textContent=OPEN?'🔓 Бөглөх нээлттэй · Хаах':'🔒 Бөглөхийг нээх';b.classList.toggle('on',OPEN)}
 $('openBtn').addEventListener('click',async()=>{
   const b=$('openBtn'),want=!OPEN;
   if(want&&!confirm('Бөглөх хуудсыг бүх оролцогчид одоо нээх үү?'))return;
@@ -272,13 +274,13 @@ $('openBtn').addEventListener('click',async()=>{
   try{const r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'setOpen',key:KEY,open:want})})).json();if(r.ok)OPEN=r.open}catch(e){}
   b.disabled=false;setOpenBtn()});
 $('fs').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});
-if(DEMO)runDemo();else{load();timer=setInterval(()=>{if(!document.hidden)load()},8000)}
+if(DEMO){setCeleb(true);runDemo();}else{load();timer=setInterval(()=>{if(!document.hidden)load()},8000)}
 }
 
 {
 const c=document.getElementById('celeb'),b=document.getElementById('celebBtn');
 const BGV=0.4;WLMusic.play('music-dashboard.mp3',false,BGV);
-const open=()=>{c.hidden=false;b.hidden=true;WLMusic.play('music-celebrate.mp3',true);document.getElementById('celebX').focus()};
+const open=()=>{if(b.disabled)return;c.hidden=false;b.hidden=true;WLMusic.play('music-celebrate.mp3',true);document.getElementById('celebX').focus()};
 const close=()=>{c.hidden=true;b.hidden=false;WLMusic.play('music-dashboard.mp3',true,BGV);b.focus()};
 b.addEventListener('click',open);document.getElementById('celebX').addEventListener('click',close);
 c.addEventListener('click',e=>{if(e.target===c)close()});
