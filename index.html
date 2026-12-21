@@ -221,6 +221,8 @@ footer{padding:32px 0 48px;font-size:13px;color:var(--mute)}
 </div>
 
 <script src="viz.js?v=1"></script>
+<script src="music.js?v=1"></script>
+<script>WLMusic.play("music-intro.mp3")</script>
 <script>window.SCRIPT_URL='https://script.google.com/macros/s/AKfycbwbePstgPhHmlbaCTUtsBatTsnvLB78m4cmQ3n09voK6Eqi8ekociMIIHzYP7PUhqw2/exec';</script>
 <script>
 {
@@ -369,6 +371,7 @@ $('cYes').addEventListener('click',async()=>{
 {
 const i=document.getElementById('intro'),p=document.getElementById('mainPanel');
 document.getElementById('goBtn').addEventListener('click',()=>{
+  WLMusic.play('music-form.mp3',true);
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const show=()=>{i.hidden=true;p.hidden=false;p.classList.add('in');scrollTo(0,0);setTimeout(()=>document.getElementById('q').focus(),reduce?0:400)};
   if(reduce)show();else{i.classList.add('out');setTimeout(show,420)}
