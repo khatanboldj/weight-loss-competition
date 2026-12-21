@@ -67,7 +67,7 @@ h1{text-align:center;font-size:clamp(30px,4.6vw,52px);margin:10px auto 6px;max-w
 </header>
 
 <style>
-.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:start}
 @media(max-width:1200px){.board{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(260px,80vw);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}.board>*{scroll-snap-align:start}}
 .pc{position:relative;background:rgba(14,15,17,.6);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;flex-direction:column;text-shadow:none}
 .pc.r1{border:2px solid #fff;box-shadow:0 0 0 4px rgba(255,255,255,.12)}
@@ -87,7 +87,7 @@ h1{text-align:center;font-size:clamp(30px,4.6vw,52px);margin:10px auto 6px;max-w
 @keyframes spin{to{transform:rotateY(360deg)}}
 .ovl text{font:600 14px Inter,sans-serif;fill:#fff}
 .ovl text.v{font:700 16px "Inter Tight",sans-serif}
-.rad svg{width:100%;height:auto;display:block}
+.rad{padding:0 22px}.rad svg{width:100%;height:auto;display:block;overflow:visible}
 .rad text{font:500 15px Inter,sans-serif;fill:var(--mute)}
 .rad text.ax{font:600 16px Inter,sans-serif;fill:#fff}
 .chg{list-style:none;margin:0;padding:8px 14px 14px;display:grid;gap:4px;font-size:13px;margin-top:auto}
