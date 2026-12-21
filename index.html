@@ -385,8 +385,10 @@ $('cYes').addEventListener('click',async()=>{
 const i=document.getElementById('intro'),p=document.getElementById('mainPanel');
 const g=document.getElementById('goBtn'),END=Date.parse('2026-12-25T12:00:00+08:00');
 // Зохион байгуулагчийн түлхүүр: ...#key=XXXX линкээр нэг удаа нээхэд энэ төхөөрөмж санана (самбар нээсэн төхөөрөмж ч мөн адил)
-{const m=location.hash.match(/key=([^&]+)/);if(m){try{localStorage.setItem('wl_admin',decodeURIComponent(m[1]))}catch(e){}history.replaceState(null,'',location.pathname+location.search)}}
-const owner=(()=>{try{return !!localStorage.getItem('wl_admin')}catch(e){return false}})();
+// Энгийн линк үргэлж түгжээтэй. Зөвхөн ...#key=XXXX линкээр орсон үед (тухайн таб дээр) нээгдэнэ
+let owner=false;
+{const m=location.hash.match(/key=([^&]+)/);if(m){owner=true;try{localStorage.setItem('wl_admin',decodeURIComponent(m[1]));sessionStorage.setItem('wl_own','1')}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
+ else{try{owner=sessionStorage.getItem('wl_own')==='1'}catch(e){}}}
 let srvOpen=false;
 function state(){
   const open=owner||srvOpen||Date.now()>=END;
