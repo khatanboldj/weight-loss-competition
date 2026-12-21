@@ -1,7 +1,7 @@
 /* Арын коллаж: 4 сек тутам хэсэг зургууд зөөлөн солигдоно (1→19 дарааллаар, хөрш зурагтай давхцахгүй) */
 (function () {
   const t = document.getElementById('tilt'); if (!t) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Зохион байгуулагчийн хүсэлтээр: компьютерын «хөдөлгөөн багасгах» тохиргооноос үл хамааран ажиллана
   const N = 19, EVERY = 4000, FADE = 1400;
   const css = document.createElement('style');
   css.textContent = `.tilt>div{position:relative;overflow:hidden}.tilt>div>i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity ${FADE}ms ease}`;

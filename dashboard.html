@@ -24,7 +24,7 @@ button,input{font:inherit;font-size:16px;color:inherit}
 @keyframes drift{to{transform:rotate(-14deg) translateY(-12%)}}
 .panel{max-width:1440px;margin:clamp(16px,4vh,40px) auto;padding:0 clamp(14px,2.4vw,32px) 28px;background:rgba(18,19,22,.3);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px) saturate(.4);-webkit-backdrop-filter:blur(6px) saturate(.4);box-shadow:0 20px 60px rgba(0,0,0,.25);text-shadow:0 1px 2px rgba(0,0,0,.55),0 2px 14px rgba(0,0,0,.45)}
 @media(max-width:900px){.panel{margin:10px}}
-@media (prefers-reduced-motion:reduce){.tilt,.spin{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none!important}}
 </style>
 </head>
 <body>
@@ -323,7 +323,7 @@ c.addEventListener('click',e=>{if(e.target===c)close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!c.hidden)close()});
 }
 </script>
-<script src="bgcycle.js?v=1"></script>
+<script src="bgcycle.js?v=2"></script>
 <script>
 /* Том (4K) дэлгэц: 100% масштабтай үед бүх зүйлийг 1920 өргөнтэй адил харьцаагаар томруулна */
 (function(){const f=()=>{const z=innerWidth>2200?innerWidth/1920:1;document.documentElement.style.zoom=z>1?z.toFixed(3):''};f();addEventListener('resize',f)})();
