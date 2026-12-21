@@ -3,23 +3,33 @@
  * Sheet "Data":  A ID | B Нэр | C Эхний жин | D Эцсийн жин | E Эхний өөх | F Эцсийн өөх |
  *                G Эхний бүсэлхий | H Эцсийн бүсэлхий | I Сүүлд шинэчилсэн | J..N томъёо |
  *                O Хүйс (m/f) | P Нас | Q Өндөр | R Хүзүү | S Ташаа
- * Sheet "Codes": A ID | B Нэр | C Код | E2 Самбарын admin key
+ * Sheet "Codes": A ID | B Нэр | C Код | E2 Самбарын admin key | E4 Бөглөх хуудас нээлттэй эсэх (TRUE/FALSE)
  */
 const W = { w: 0.5, f: 0.3, c: 0.2 };
+const OPEN_AT = new Date('2026-12-25T12:00:00+08:00'); // энэ цагаас автоматаар нээгдэнэ
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'all') {
     if (!checkAdmin_(p.key)) return json_({ ok: false, error: 'bad_key' });
-    return json_({ ok: true, at: new Date().toISOString(), people: dataRows_().map(result_) });
+    return json_({ ok: true, open: isOpen_(), at: new Date().toISOString(), people: dataRows_().map(result_) });
   }
-  // Оролцогчдод зөвхөн нэрсийн жагсаалт
-  return json_({ ok: true, people: dataRows_().map(r => ({ id: r.id, name: r.name })) });
+  // Оролцогчдод зөвхөн нэрсийн жагсаалт ба нээлттэй эсэх
+  return json_({ ok: true, open: isOpen_(), openAt: OPEN_AT.toISOString(), people: dataRows_().map(r => ({ id: r.id, name: r.name })) });
 }
 
 function doPost(e) {
   let req = {};
   try { req = JSON.parse(e.postData.contents || '{}'); } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
+
+  // Зохион байгуулагч: бөглөх хуудсыг бүгдэд нээх / хаах
+  if (req.action === 'setOpen') {
+    if (!checkAdmin_(req.key)) return json_({ ok: false, error: 'bad_key' });
+    SpreadsheetApp.getActive().getSheetByName('Codes').getRange('E4').setValue(req.open ? 'TRUE' : 'FALSE');
+    return json_({ ok: true, open: isOpen_() });
+  }
+  // Нээгдэх хүртэл зөвхөн зохион байгуулагчийн түлхүүртэй хүсэлтийг хүлээж авна
+  if (!isOpen_() && !checkAdmin_(req.adminKey)) return json_({ ok: false, error: 'locked' });
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -74,6 +84,12 @@ function checkCode_(id, code) {
   const vals = SpreadsheetApp.getActive().getSheetByName('Codes').getRange(2, 1, 49, 3).getValues();
   const hit = vals.find(v => String(v[0]) === id);
   return !!hit && String(hit[2]).trim() !== '' && String(hit[2]).trim() === String(code || '').trim();
+}
+
+function isOpen_() {
+  if (new Date() >= OPEN_AT) return true;
+  const v = SpreadsheetApp.getActive().getSheetByName('Codes').getRange('E4').getValue();
+  return v === true || String(v).trim().toUpperCase() === 'TRUE';
 }
 
 function checkAdmin_(key) {
