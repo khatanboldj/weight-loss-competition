@@ -18,9 +18,9 @@ button,input{font:inherit;font-size:16px;color:inherit}
 .ghost{background:transparent;border:1px solid rgba(255,255,255,.45)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .bg{position:fixed;inset:0;overflow:hidden;z-index:-1;background:#0b0c0e}
-.tilt{position:absolute;left:-60%;top:-75%;width:220%;height:250%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;transform:rotate(-14deg);animation:drift 40s linear infinite alternate}
+.tilt{position:absolute;left:-60%;top:-75%;width:220%;height:250%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;transform:rotate(-14deg);animation:drift 40s linear infinite alternate}
 .tilt div{aspect-ratio:4/3;background-size:cover;background-position:center;border:0;filter:grayscale(1) contrast(1.05)}
-@media(max-width:700px){.tilt{left:-100%;top:-60%;width:300%;height:220%;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}}
+@media(max-width:700px){.tilt{left:-100%;top:-60%;width:300%;height:220%;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}}
 @keyframes drift{to{transform:rotate(-14deg) translateY(-12%)}}
 .panel{max-width:1440px;margin:clamp(16px,4vh,40px) auto;padding:0 clamp(14px,2.4vw,32px) 28px;background:rgba(18,19,22,.3);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px) saturate(.4);-webkit-backdrop-filter:blur(6px) saturate(.4);box-shadow:0 20px 60px rgba(0,0,0,.25);text-shadow:0 1px 2px rgba(0,0,0,.55),0 2px 14px rgba(0,0,0,.45)}
 @media(max-width:900px){.panel{margin:10px}}
@@ -162,7 +162,12 @@ td.s{font-weight:700}
 <script src="viz.js?v=1"></script>
 <script>
 {
-const t=document.getElementById('tilt');let h='';for(let i=0;i<70;i++)h+=`<div style="background-image:url(bg${(i*5)%13+1}.jpg)"></div>`;t.innerHTML=h;
+const t=document.getElementById('tilt'),N=13,cols=getComputedStyle(t).gridTemplateColumns.split(' ').length||6,total=Math.ceil(70/cols)*cols,grid=[],used=new Array(N).fill(0);
+for(let i=0;i<total;i++){const r=Math.floor(i/cols),c=i%cols,near=new Set();
+  for(let dr=0;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){const rr=r-dr,cc=c+dc;if(rr<0||cc<0||cc>=cols||(dr===0&&dc>=0))continue;near.add(grid[rr*cols+cc])}
+  let best=-1;for(let k=0;k<N;k++){const j=(k+i*7)%N;if(near.has(j))continue;if(best<0||used[j]<used[best])best=j}
+  if(best<0)best=i%N;grid.push(best);used[best]++}
+t.innerHTML=grid.map(j=>`<div style="background-image:url(bg${j+1}.jpg)"></div>`).join('');
 }
 {
 const API='https://script.google.com/macros/s/AKfycbwbePstgPhHmlbaCTUtsBatTsnvLB78m4cmQ3n09voK6Eqi8ekociMIIHzYP7PUhqw2/exec';
