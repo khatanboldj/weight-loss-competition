@@ -49,13 +49,22 @@ label{display:block;font-size:14px;font-weight:500;margin:0 0 6px}
 .gr span,.gr small{font-size:13px;color:var(--mute)}.gr small{display:block;margin-top:2px}
 .calc{border:1px solid var(--line);background:light-dark(#eeeff1,#18191c);padding:18px}
 .calc-h{font:600 18px "Inter Tight",sans-serif;margin-bottom:12px}.calc-h span{font:400 13px Inter,sans-serif;color:var(--mute)}
-.crow{display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 10px;align-items:start;margin-bottom:12px}.crow .cl{padding-top:12px}.mh{grid-column:2;display:block;font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.35}
+.crow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;align-items:start;margin-bottom:12px}.crow .cl{padding-top:12px}.mh{grid-column:2;display:block;font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.35}
 .cl{font-size:15px;font-weight:500;margin:0}
 .u{position:relative}.u input{padding-right:52px}.u i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:14px;color:var(--mute);pointer-events:none}
 .seg{display:flex;gap:18px;flex-wrap:wrap}.seg label{display:flex;align-items:center;gap:6px;margin:0;font-size:15px;min-height:44px;cursor:pointer}.seg input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
 .calcb{background:#3b7a2a}
 .bf{margin-top:14px;padding:14px;text-align:center;background:var(--bg);border:2px solid #3b7a2a;font-size:18px}.bf b{font:700 28px "Inter Tight",sans-serif;color:#3b7a2a}
 .hint{font-size:13px;color:var(--mute);margin:12px 0 0}
+.scroll{overflow-x:auto}
+.sct{width:100%;border-collapse:collapse;font-size:14px;background:var(--bg)}
+.sct th,.sct td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.sct th{font-size:12.5px;color:var(--mute);font-weight:600}
+.sct th:first-child,.sct td:first-child{text-align:left}
+.sct td small{display:block;font-size:12px;color:var(--mute)}
+.sct tfoot td{font:700 18px "Inter Tight",sans-serif;border-bottom:0}
+.sct tfoot td:last-child{color:var(--acc);font-size:22px}
+.fml{margin:0;padding:12px 16px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 footer{padding:32px 0 48px;font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -94,10 +103,10 @@ footer{padding:32px 0 48px;font-size:13px;color:var(--mute)}
             <label><input type="radio" name="sex" id="sexM" value="m" checked> Эрэгтэй</label>
             <label><input type="radio" name="sex" id="sexF" value="f"> Эмэгтэй</label></div></div>
           <div class="crow"><label class="cl" for="age">Нас</label><div class="u"><input id="age" type="number" inputmode="numeric" min="15" max="99"><i>нас</i></div><small class="mh">Бүтэн насаа оруулна</small></div>
-          <div class="crow"><label class="cl" for="w1">Жин</label><div class="u"><input id="w1" type="number" inputmode="decimal" step="0.1"><i>кг</i></div><small class="mh">Өглөө өлөн үедээ, хөнгөн хувцастай жинлүүлнэ</small></div>
+          <div class="crow"><label class="cl" for="w1">Эцсийн жин</label><div class="u"><input id="w1" type="number" inputmode="decimal" step="0.1"><i>кг</i></div><small class="mh">Өглөө өлөн үедээ, хөнгөн хувцастай жинлүүлнэ</small></div>
           <div class="crow"><label class="cl" for="ht">Өндөр</label><div class="u"><input id="ht" type="number" inputmode="decimal" step="0.1"><i>см</i></div><small class="mh">Гутлаа тайлж, хананд нуруугаа наан зогсож хэмжинэ</small></div>
           <div class="crow"><label class="cl" for="nk">Хүзүү</label><div class="u"><input id="nk" type="number" inputmode="decimal" step="0.1"><i>см</i></div><small class="mh">Мөгөөрсний (адамын алим) яг доогуур, туузаа хэвтээ байлгаж хэмжинэ</small></div>
-          <div class="crow"><label class="cl" for="c1">Бүсэлхий</label><div class="u"><input id="c1" type="number" inputmode="decimal" step="0.1"><i>см</i></div><small class="mh">Эрэгтэй: хүйсний түвшинд. Эмэгтэй: бүсэлхийн хамгийн нарийн хэсгээр. Гэдсээ татахгүй, амьсгалаа гаргасны дараа</small></div>
+          <div class="crow"><label class="cl" for="c1">Эцсийн бүсэлхий</label><div class="u"><input id="c1" type="number" inputmode="decimal" step="0.1"><i>см</i></div><small class="mh">Эрэгтэй: хүйсний түвшинд. Эмэгтэй: бүсэлхийн хамгийн нарийн хэсгээр. Гэдсээ татахгүй, амьсгалаа гаргасны дараа</small></div>
           <div class="crow" id="hipRow" hidden><label class="cl" for="hp">Ташаа</label><div class="u"><input id="hp" type="number" inputmode="decimal" step="0.1"><i>см</i></div><small class="mh">Өгзөгний хамгийн өргөн хэсгээр хэвтээ хэмжинэ</small></div>
           <div class="tools" style="justify-content:center"><button class="btn calcb" id="calc" type="button">Calculate ▶</button><button class="btn ghost" id="reset" type="button">Clear</button></div>
           <div class="bf" id="bfOut" hidden>Биеийн өөх: <b id="bfVal">–</b></div>
@@ -110,12 +119,13 @@ footer{padding:32px 0 48px;font-size:13px;color:var(--mute)}
       </form>
     </div>
     <div class="res" id="res" hidden aria-live="polite">
-      <div class="hd"><span>Таны эцсийн оноо</span><b id="rScore">–</b></div>
-      <div class="gr">
-        <div><span>Хассан жин</span><b id="rKg">–</b><small id="rKgP"></small></div>
-        <div><span>Биеийн өөх</span><b id="rF">–</b><small id="rFP"></small></div>
-        <div><span>Бүсэлхий</span><b id="rC">–</b><small id="rCP"></small></div>
-      </div>
+      <div class="hd"><span id="rTitle">Таны оноо</span><b id="rScore">–</b></div>
+      <div class="scroll"><table class="sct">
+        <thead><tr><th>Үзүүлэлт</th><th>Эхэнд</th><th>Эцэст</th><th>Өөрчлөлт</th><th>Жин</th><th>Оноо</th></tr></thead>
+        <tbody id="rBody"></tbody>
+        <tfoot><tr><td colspan="5">Эцсийн оноо</td><td id="rTot">–</td></tr></tfoot>
+      </table></div>
+      <p class="fml">Эцсийн оноо = Жин хасалт % × 0.5 + Өөхний бууралт × 0.3 + Бүсэлхийн бууралт % × 0.2</p>
     </div>
   </div>
 </main>
@@ -173,22 +183,24 @@ function fill(){
   try{const x=JSON.parse(localStorage.getItem('wl_'+cur.id)||'{}');if(x.sex==='f')$('sexF').checked=true;else $('sexM').checked=true;['age','ht','nk','hp'].forEach(k=>$(k).value=x[k]??'')}catch(e){}
   sexUI();if(cur.f1!=null){$('bfVal').textContent=fx(cur.f1,1)+'%';$('bfOut').hidden=false;$('save').disabled=false}else{$('bfOut').hidden=true;$('save').disabled=true}
   $('clr').hidden=!cur.done;$('cfm').hidden=true;
-  $('res').hidden=!cur.done;
-  if(cur.done){
-    const kg=cur.w0-cur.w1,cm=cur.c0-cur.c1;
-    $('rScore').textContent=fx(cur.score);
-    $('rKg').textContent=(kg>=0?'−':'+')+fx(Math.abs(kg),1)+' кг';
-    $('rKgP').textContent=`${fx(cur.w0,1)} → ${fx(cur.w1,1)} кг · ${fx(cur.wl)}%`;
-    $('rF').textContent=(cur.fl>=0?'−':'+')+fx(Math.abs(cur.fl),1)+' пункт';
-    $('rFP').textContent=`${fx(cur.f0,1)}% → ${fx(cur.f1,1)}%`;
-    $('rC').textContent=(cm>=0?'−':'+')+fx(Math.abs(cm),1)+' см';
-    $('rCP').textContent=`${fx(cur.c0,1)} → ${fx(cur.c1,1)} см · ${fx(cur.cl)}%`;
-  }
+  if(cur.done)showScore(cur.w1,cur.f1,cur.c1,true);else $('res').hidden=true;
 }
 
+function showScore(w1,f1,c1,saved){
+  const wl=(cur.w0-w1)/cur.w0*100,fl=cur.f0-f1,cl=(cur.c0-c1)/cur.c0*100,sc=wl*.5+fl*.3+cl*.2;
+  const sg=v=>(v>0?'−':v<0?'+':'')+fx(Math.abs(v),1);
+  const rows=[
+    ['Жин хасалт',fx(cur.w0,1)+' кг',fx(w1,1)+' кг',sg(cur.w0-w1)+' кг<small>'+fx(wl)+'%</small>','× 0.5',fx(wl*.5)],
+    ['Биеийн өөх',fx(cur.f0,1)+'%',fx(f1,1)+'%',sg(fl)+' пункт','× 0.3',fx(fl*.3)],
+    ['Бүсэлхий',fx(cur.c0,1)+' см',fx(c1,1)+' см',sg(cur.c0-c1)+' см<small>'+fx(cl)+'%</small>','× 0.2',fx(cl*.2)]];
+  $('rBody').innerHTML=rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+  $('rTot').textContent=fx(sc);$('rScore').textContent=fx(sc);
+  $('rTitle').textContent=saved?'Таны оноо (хадгалагдсан)':'Урьдчилсан оноо — хадгалаагүй байна';
+  $('res').hidden=false;
+}
 function sexUI(){$('hipRow').hidden=!$('sexF').checked}
 ['sexM','sexF'].forEach(i=>$(i).addEventListener('change',()=>{sexUI();invalidate()}));
-function invalidate(){$('f1').value='';$('bfOut').hidden=true;$('save').disabled=true}
+function invalidate(){$('f1').value='';$('bfOut').hidden=true;$('save').disabled=true;if(!cur||!cur.done)$('res').hidden=true;else showScore(cur.w1,cur.f1,cur.c1,true)}
 ['age','w1','ht','nk','c1','hp'].forEach(i=>$(i).addEventListener('input',invalidate));
 function navy(){
   const f=$('sexF').checked,a=num($('age').value),w=num($('w1').value),h=num($('ht').value),n=num($('nk').value),c=num($('c1').value),p=num($('hp').value);
@@ -202,7 +214,7 @@ function navy(){
 $('calc').addEventListener('click',()=>{
   const r=navy(),m=$('msg');m.className='msg';
   if(r.err){m.className='msg err';m.textContent=r.err;invalidate();return}
-  m.textContent='';$('f1').value=r.bf;$('bfVal').textContent=fx(r.bf,1)+'%';$('bfOut').hidden=false;$('save').disabled=false;
+  m.textContent='';$('f1').value=r.bf;$('bfVal').textContent=fx(r.bf,1)+'%';$('bfOut').hidden=false;$('save').disabled=false;showScore(num($('w1').value),r.bf,num($('c1').value),false);
 });
 $('reset').addEventListener('click',()=>{['age','w1','ht','nk','c1','hp'].forEach(k=>$(k).value='');invalidate();$('msg').textContent=''});
 
