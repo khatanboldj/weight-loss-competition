@@ -51,6 +51,7 @@ h1{text-align:center;font-size:clamp(30px,4.6vw,52px);margin:10px auto 6px;max-w
 @media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi{background:rgba(14,15,17,.45);padding:12px 16px;text-align:center}
 .kpi b{display:block;font:700 clamp(24px,3vw,32px)/1.1 "Inter Tight",sans-serif}
+.kpi #k4{font-variant-numeric:tabular-nums;color:#a4e34f;white-space:nowrap}.kpi #k4 small{font-size:.6em;margin-left:1px;color:#fff}
 .kpi span{font-size:13px;color:var(--mute)}
 </style>
 <header>
@@ -63,7 +64,7 @@ h1{text-align:center;font-size:clamp(30px,4.6vw,52px);margin:10px auto 6px;max-w
     <div class="kpi"><b id="k1">–</b><span>Хэмжээс бөглөсөн</span></div>
     <div class="kpi"><b id="k2">–</b><span>Нийт хассан жин</span></div>
     <div class="kpi"><b id="k3">–</b><span>Дундаж оноо</span></div>
-    <div class="kpi"><b id="k4">–</b><span>Хэмжилтийн өдөр хүртэл</span></div>
+    <div class="kpi"><b id="k4">–</b><span id="k4l">Хэмжилт хүртэл (12/25 · 12:00)</span></div>
   </div>
 </header>
 
@@ -195,8 +196,14 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let KEY='',last='',prevDone=new Set(),first=true,timer=null;
 try{KEY=(new URLSearchParams(location.hash.slice(1))).get('key')||localStorage.getItem('wl_admin')||''}catch(e){}
 
-function days(){const n=new Date(),d=Math.round((new Date(2026,11,25)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);return d>0?d+' хоног':d===0?'Өнөөдөр':'Дууссан'}
-$('k4').textContent=days();
+// Хэмжилт хүртэлх таймер (Улаанбаатарын цагаар 12/25 12:00)
+{const END=Date.parse('2026-12-25T12:00:00+08:00'),p=n=>String(n).padStart(2,'0');
+ function tk(){const ms=END-Date.now();
+  if(ms<=0){$('k4').textContent='Эхэллээ! 🎉';$('k4l').textContent='Хэмжилтийн цаг боллоо';return}
+  const s=Math.floor(ms/1000),dd=Math.floor(s/86400);
+  $('k4').innerHTML=(dd?dd+'<small>ө</small> ':'')+p(Math.floor(s%86400/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60);
+  setTimeout(tk,1000-(Date.now()%1000))}
+ tk();}
 
 async function load(){
   if(!KEY){$('lock').hidden=false;return}
