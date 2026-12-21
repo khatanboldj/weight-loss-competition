@@ -1,15 +1,20 @@
 /**
- * Жин хасах уралдаан — GitHub хуудаснаас ирэх хэмжээсийг Google Sheet-д бичнэ.
- * Sheet "Data": A ID | B Нэр | C Эхний жин | D Эцсийн жин | E Эхний өөх | F Эцсийн өөх |
- *               G Эхний бүсэлхий | H Эцсийн бүсэлхий | I Сүүлд шинэчилсэн | J..N томъёо
- * Sheet "Codes": A ID | B Нэр | C Код
+ * Жин хасах уралдаан — Google Apps Script (v2)
+ * Sheet "Data":  A ID | B Нэр | C Эхний жин | D Эцсийн жин | E Эхний өөх | F Эцсийн өөх |
+ *                G Эхний бүсэлхий | H Эцсийн бүсэлхий | I Сүүлд шинэчилсэн | J..N томъёо |
+ *                O Хүйс (m/f) | P Нас | Q Өндөр | R Хүзүү | S Ташаа
+ * Sheet "Codes": A ID | B Нэр | C Код | E2 Самбарын admin key
  */
 const W = { w: 0.5, f: 0.3, c: 0.2 };
 
-function doGet() {
-  // Зөвхөн нэрсийн жагсаалт буцаана (хэмжээс, код буцаахгүй)
-  const rows = dataRows_();
-  return json_({ ok: true, people: rows.map(r => ({ id: r.id, name: r.name })) });
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.action === 'all') {
+    if (!checkAdmin_(p.key)) return json_({ ok: false, error: 'bad_key' });
+    return json_({ ok: true, at: new Date().toISOString(), people: dataRows_().map(result_) });
+  }
+  // Оролцогчдод зөвхөн нэрсийн жагсаалт
+  return json_({ ok: true, people: dataRows_().map(r => ({ id: r.id, name: r.name })) });
 }
 
 function doPost(e) {
@@ -32,6 +37,8 @@ function doPost(e) {
       sh.getRange(person.row, 4).setValue(w1);
       sh.getRange(person.row, 6).setValue(f1);
       sh.getRange(person.row, 8, 1, 2).setValues([[c1, stamp]]);
+      const sex = req.sex === 'f' ? 'f' : req.sex === 'm' ? 'm' : person.sex;
+      sh.getRange(person.row, 15, 1, 5).setValues([[sex || '', opt_(req.age), opt_(req.ht), opt_(req.nk), sex === 'f' ? opt_(req.hp) : '']]);
     } else if (req.action === 'clear') {
       sh.getRange(person.row, 4).clearContent();
       sh.getRange(person.row, 6).clearContent();
@@ -49,13 +56,16 @@ function doPost(e) {
 
 function dataRows_() {
   const sh = SpreadsheetApp.getActive().getSheetByName('Data');
-  const vals = sh.getRange(2, 1, 20, 9).getValues();
+  const vals = sh.getRange(2, 1, 20, 19).getValues();
   const out = [];
   vals.forEach((v, i) => {
     if (!v[0] || !v[1]) return;
     out.push({ row: i + 2, id: String(v[0]), name: String(v[1]),
       w0: num_(v[2]), w1: num_(v[3]), f0: num_(v[4]), f1: num_(v[5]),
-      c0: num_(v[6]), c1: num_(v[7]), at: v[8] ? String(v[8]) : '' });
+      c0: num_(v[6]), c1: num_(v[7]),
+      at: v[8] instanceof Date ? Utilities.formatDate(v[8], 'Asia/Ulaanbaatar', 'yyyy-MM-dd HH:mm') : (v[8] ? String(v[8]) : ''),
+      sex: String(v[14] || '').trim().toLowerCase().startsWith('f') ? 'f' : (String(v[14] || '').trim() ? 'm' : ''),
+      age: num_(v[15]), ht: num_(v[16]), nk: num_(v[17]), hp: num_(v[18]) });
   });
   return out;
 }
@@ -66,14 +76,22 @@ function checkCode_(id, code) {
   return !!hit && String(hit[2]).trim() !== '' && String(hit[2]).trim() === String(code || '').trim();
 }
 
+function checkAdmin_(key) {
+  const k = String(SpreadsheetApp.getActive().getSheetByName('Codes').getRange('E2').getValue() || '').trim();
+  return k.length >= 6 && k === String(key || '').trim();
+}
+
 function result_(p) {
   const done = p.w1 != null && p.f1 != null && p.c1 != null;
   const wl = done ? (p.w0 - p.w1) / p.w0 * 100 : null;
   const fl = done ? p.f0 - p.f1 : null;
   const cl = done ? (p.c0 - p.c1) / p.c0 * 100 : null;
   return { id: p.id, name: p.name, w0: p.w0, f0: p.f0, c0: p.c0, w1: p.w1, f1: p.f1, c1: p.c1, at: p.at,
+    sex: p.sex, age: p.age, ht: p.ht, nk: p.nk, hp: p.hp,
     done: done, wl: wl, fl: fl, cl: cl, score: done ? wl * W.w + fl * W.f + cl * W.c : null };
 }
+
+function opt_(v) { const n = num_(v); return n == null ? '' : n; }
 
 function num_(v) {
   if (v === '' || v == null) return null;

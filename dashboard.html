@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Жин хасах уралдаан — Нэгдсэн самбар</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#fff;--mute:rgba(255,255,255,.78);--line:rgba(255,255,255,.2)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#dcdde0;color:#fff;font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:9px 18px;border:0;background:#2f8f3a;color:#fff;font-weight:600;cursor:pointer}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,.45)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bg{position:fixed;inset:0;overflow:hidden;z-index:-1;background:#dcdde0}
+.tilt{position:absolute;left:-30%;top:-40%;width:160%;height:180%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:22px;transform:rotate(-14deg);animation:drift 90s linear infinite alternate}
+.tilt div{aspect-ratio:4/3;background-size:cover;background-position:center;border:7px solid #fff;box-shadow:0 8px 22px rgba(0,0,0,.28);filter:grayscale(1) contrast(1.05)}
+@keyframes drift{to{transform:rotate(-14deg) translateY(-12%)}}
+.panel{max-width:1440px;margin:clamp(16px,4vh,40px) auto;padding:0 clamp(14px,2.4vw,32px) 28px;background:rgba(18,19,22,.3);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px) saturate(.4);-webkit-backdrop-filter:blur(6px) saturate(.4);box-shadow:0 20px 60px rgba(0,0,0,.25);text-shadow:0 1px 2px rgba(0,0,0,.55),0 2px 14px rgba(0,0,0,.45)}
+@media(max-width:900px){.panel{margin:10px}}
+@media (prefers-reduced-motion:reduce){.tilt,.spin{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="tilt" id="tilt"></div></div>
+<div class="panel">
+
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-top:20px;font-size:14px;font-weight:500}
+.eyebrow{display:block;text-align:center;font-size:13px;font-weight:600;letter-spacing:.32em;margin-top:22px}
+h1{text-align:center;font-size:clamp(30px,4.6vw,52px);margin:10px auto 6px;max-width:24ch}
+.sub{text-align:center;margin:0 auto 18px;max-width:70ch;font-weight:500;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);max-width:980px;margin:0 auto 26px}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:rgba(14,15,17,.45);padding:12px 16px;text-align:center}
+.kpi b{display:block;font:700 clamp(24px,3vw,32px)/1.1 "Inter Tight",sans-serif}
+.kpi span{font-size:13px;color:var(--mute)}
+</style>
+<header>
+  <div class="top"><span id="upd">Ачаалж байна…</span><span><button class="btn ghost" id="refresh" type="button">Шинэчлэх</button></span></div>
+  <span class="eyebrow">АНҮГ · ЖИН ХАСАХ УРАЛДААН · НЭГДСЭН САМБАР</span>
+  <h1 id="headline">Самбар ачаалж байна…</h1>
+  <p class="sub" id="sub"></p>
+  <div class="kpis">
+    <div class="kpi"><b id="k1">–</b><span>Хэмжээс бөглөсөн</span></div>
+    <div class="kpi"><b id="k2">–</b><span>Нийт хассан жин</span></div>
+    <div class="kpi"><b id="k3">–</b><span>Дундаж оноо</span></div>
+    <div class="kpi"><b id="k4">–</b><span>Хэмжилтийн өдөр хүртэл</span></div>
+  </div>
+</header>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media(max-width:1200px){.board{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(260px,80vw);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}.board>*{scroll-snap-align:start}}
+.pc{position:relative;background:rgba(14,15,17,.6);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;flex-direction:column;text-shadow:none}
+.pc.r1{border:2px solid #fff;box-shadow:0 0 0 4px rgba(255,255,255,.12)}
+.pc.wait{opacity:.62}
+.pc.pop{animation:pop .9s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{0%{transform:translateY(24px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+.ph{display:flex;align-items:flex-start;gap:10px;padding:14px 14px 8px;background:#0b0c0e}
+.rk{font:700 44px/0.9 "Inter Tight",sans-serif}
+.pc.wait .rk{font-size:28px;color:var(--mute)}
+.nm{flex:1;font-weight:600;font-size:15px;line-height:1.25;padding-top:2px}
+.nm small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.sc{font:700 30px/1 "Inter Tight",sans-serif;text-align:right}
+.sc small{display:block;font:500 11px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.figw{position:relative;aspect-ratio:300/350;perspective:700px;margin:4px 6px 0}
+.figw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.spin{animation:spin 7s linear infinite;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotateY(360deg)}}
+.ovl text{font:600 14px Inter,sans-serif;fill:#fff}
+.ovl text.v{font:700 16px "Inter Tight",sans-serif}
+.rad svg{width:100%;height:auto;display:block}
+.rad text{font:500 15px Inter,sans-serif;fill:var(--mute)}
+.rad text.ax{font:600 16px Inter,sans-serif;fill:#fff}
+.chg{list-style:none;margin:0;padding:8px 14px 14px;display:grid;gap:4px;font-size:13px;margin-top:auto}
+.chg li{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:5px}
+.chg b{font-weight:700}
+.wt{padding:30px 14px;text-align:center;color:var(--mute);font-size:13px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:12.5px;color:var(--mute);margin:16px 0 0}
+.leg i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+</style>
+<section aria-label="Байр">
+  <div class="board" id="board"></div>
+  <div class="leg"><span><i style="background:rgba(255,79,0,.25);border:2px solid #ff4f00"></i>Өндөр, насанд тохирох жишиг</span><span><i style="background:rgba(47,128,237,.45);border:2px solid #2f80ed"></i>Одоогийн утга</span><span><i style="border:2px dashed rgba(47,128,237,.8)"></i>Эхэнд</span><span>Оноо = Жин % × 0.5 + Өөх × 0.3 + Бүсэлхий % × 0.2</span></div>
+</section>
+
+<style>
+.tbl{margin-top:28px;background:rgba(14,15,17,.55);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:none}
+.tbl h2{font-size:20px;padding:14px 16px 4px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--mute);font-weight:600;white-space:normal;vertical-align:bottom}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td.s{font-weight:700}
+.tools{display:flex;gap:10px;align-items:center;padding:12px 16px;flex-wrap:wrap}
+.lock{max-width:420px;margin:60px auto;padding:24px;background:rgba(14,15,17,.6);border:1px solid var(--line);text-shadow:none}
+.lock input{width:100%;min-height:46px;padding:10px 12px;margin:10px 0;color:#111;background:rgba(255,255,255,.92);border:0}
+</style>
+<section class="tbl" id="tblBox" hidden>
+  <h2>Бүх оролцогчийн мэдээлэл</h2>
+  <div class="scroll"><table id="t"><thead><tr>
+    <th>Байр</th><th>Нэр</th><th>Хүйс</th><th>Нас</th><th>Өндөр</th><th>Эхний жин</th><th>Эцсийн жин</th><th>Жин %</th><th>Эхний өөх</th><th>Эцсийн өөх</th><th>Өөх өөрчлөлт</th><th>Эхний бүсэлхий</th><th>Эцсийн бүсэлхий</th><th>Бүсэлхий %</th><th>Хүзүү</th><th>Ташаа</th><th>Оноо</th><th>Оруулсан</th>
+  </tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="tools"><button class="btn ghost" id="copy" type="button">Хүснэгт хуулах (Excel/Sheets)</button><span id="cmsg"></span></div>
+</section>
+
+<form class="lock" id="lock" hidden novalidate>
+  <h2 style="font-size:22px">Зохион байгуулагчийн самбар</h2>
+  <p style="color:var(--mute);margin:6px 0 0;font-size:14px">Самбарын түлхүүрээ оруулна уу (Google Sheet → Codes → E2).</p>
+  <input id="key" type="password" autocomplete="off" aria-label="Самбарын түлхүүр">
+  <button class="btn" type="submit">Нээх</button>
+  <div id="lmsg" style="margin-top:10px;font-size:14px"></div>
+</form>
+</div>
+
+<script src="viz.js?v=1"></script>
+<script>
+{
+const t=document.getElementById('tilt');let h='';for(let i=0;i<70;i++)h+=`<div style="background-image:url(bg${(i*4)%9+1}.jpg)"></div>`;t.innerHTML=h;
+}
+{
+const API='https://script.google.com/macros/s/AKfycbw_0_0af7FM68Z4j5-IDF4oTTa17SzSaNP0sHEYezky1n_YXCbCuJ-R8tVgEsvMDaPq/exec';
+const $=i=>document.getElementById(i),fx=WLViz.fx;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let KEY='',last='',prevDone=new Set(),first=true,timer=null;
+try{KEY=(new URLSearchParams(location.hash.slice(1))).get('key')||localStorage.getItem('wl_admin')||''}catch(e){}
+
+function days(){const n=new Date(),d=Math.round((new Date(2026,11,25)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);return d>0?d+' хоног':d===0?'Өнөөдөр':'Дууссан'}
+$('k4').textContent=days();
+
+async function load(){
+  if(!KEY){$('lock').hidden=false;return}
+  try{
+    const r=await (await fetch(API+'?action=all&key='+encodeURIComponent(KEY))).json();
+    if(!r.ok){if(r.error==='bad_key'){KEY='';try{localStorage.removeItem('wl_admin')}catch(e){};$('lock').hidden=false;$('lmsg').textContent='Түлхүүр буруу байна.'}else $('upd').textContent='Алдаа: '+(r.error||'');return}
+    try{localStorage.setItem('wl_admin',KEY)}catch(e){}
+    $('lock').hidden=true;
+    $('upd').textContent='Сүүлд шинэчилсэн: '+new Date().toLocaleTimeString('mn-MN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · 30 сек тутам автоматаар';
+    const sig=JSON.stringify(r.people);
+    if(sig!==last){last=sig;render(r.people)}
+  }catch(e){$('upd').textContent='Холболтын алдаа — дахин оролдоно…'}
+}
+function render(ps){
+  ps.sort((a,b)=>(b.done-a.done)||((b.score??0)-(a.score??0))||String(a.id).localeCompare(b.id));
+  let k=0;ps.forEach(p=>p.rank=p.done?++k:null);
+  const done=ps.filter(p=>p.done);
+  $('k1').textContent=done.length+' / '+ps.length;
+  $('k2').textContent=done.length?fx(done.reduce((s,p)=>s+(p.w0-p.w1),0),1)+' кг':'–';
+  $('k3').textContent=done.length?fx(done.reduce((s,p)=>s+p.score,0)/done.length):'–';
+  if(done.length){
+    $('headline').textContent=(done.length===ps.length?'Ялагч: ':'Тэргүүлж байна: ')+done[0].name+' — '+fx(done[0].score);
+    $('sub').textContent=done.length===ps.length?'Бүх оролцогч хэмжээсээ оруулсан. Эцсийн байр тодорлоо.':(ps.length-done.length)+' оролцогч хүлээгдэж байна — байр өөрчлөгдөж болно.';
+  }else{$('headline').textContent='Эцсийн хэмжилтийг хүлээж байна';$('sub').textContent='Оролцогч хэмжээсээ хадгалмагц энд байраараа гарч ирнэ.'}
+  const sg=v=>(v>0?'−':v<0?'+':'')+fx(Math.abs(v),1);
+  $('board').innerHTML=ps.map(p=>{
+    const isNew=!first&&p.done&&!prevDone.has(p.id);
+    if(!p.done)return `<article class="pc wait" data-id="${esc(p.id)}"><div class="ph"><div class="rk">·</div><div class="nm">${esc(p.name)}<small>${p.sex==='f'?'Эмэгтэй':p.sex==='m'?'Эрэгтэй':''}</small></div><div class="sc" style="font-size:14px">Хүлээгдэж<br>буй</div></div>
+      <div class="wt">Эхэнд: ${fx(p.w0,1)} кг · ${fx(p.f0,1)}% · ${fx(p.c0,0)} см</div></article>`;
+    return `<article class="pc${p.rank===1?' r1':''}${isNew?' pop':''}" data-id="${esc(p.id)}">
+      <div class="ph"><div class="rk">${p.rank}</div><div class="nm">${esc(p.name)}<small>${p.sex==='f'?'Эмэгтэй':'Эрэгтэй'}${p.age?' · '+fx(p.age,0)+' нас':''}</small></div><div class="sc">${fx(p.score)}<small>оноо</small></div></div>
+      <div class="figw"><svg class="spin fb" viewBox="0 0 300 350" aria-hidden="true"></svg><svg class="ovl fo" viewBox="0 0 300 350" aria-hidden="true"></svg></div>
+      <div class="rad"><svg class="rd" viewBox="0 0 420 340" role="img" aria-label="${esc(p.name)} — жишигтэй харьцуулалт"></svg></div>
+      <ul class="chg">
+        <li><span>Жин ${fx(p.w0,1)} → ${fx(p.w1,1)}</span><b>${sg(p.w0-p.w1)} кг · ${fx(p.wl*.5)}</b></li>
+        <li><span>Өөх ${fx(p.f0,1)} → ${fx(p.f1,1)}%</span><b>${sg(p.fl)} · ${fx(p.fl*.3)}</b></li>
+        <li><span>Бүсэлхий ${fx(p.c0,0)} → ${fx(p.c1,0)}</span><b>${sg(p.c0-p.c1)} см · ${fx(p.cl*.2)}</b></li>
+      </ul></article>`}).join('');
+  for(const p of done){
+    const el=document.querySelector(`.pc[data-id="${CSS.escape(p.id)}"]`);if(!el)continue;
+    const sex=p.sex==='f'?'f':'m',v={w1:p.w1,f1:p.f1,c1:p.c1,nk:p.nk,hp:p.hp,ht:p.ht,age:p.age};
+    WLViz.drawFig(el.querySelector('.fb'),el.querySelector('.fo'),sex,v);
+    WLViz.drawRadar(el.querySelector('.rd'),sex,v,p,'Нас, өндөр алга');
+  }
+  prevDone=new Set(done.map(p=>p.id));first=false;
+  $('tblBox').hidden=false;
+  $('tb').innerHTML=ps.map(p=>`<tr><td>${p.rank??'–'}</td><td>${esc(p.name)}</td><td>${p.sex==='f'?'Эм':p.sex==='m'?'Эр':'–'}</td><td>${fx(p.age,0)}</td><td>${fx(p.ht,1)}</td><td>${fx(p.w0,1)}</td><td>${fx(p.w1,1)}</td><td>${fx(p.wl)}</td><td>${fx(p.f0,1)}</td><td>${fx(p.f1,1)}</td><td>${fx(p.fl)}</td><td>${fx(p.c0,1)}</td><td>${fx(p.c1,1)}</td><td>${fx(p.cl)}</td><td>${fx(p.nk,1)}</td><td>${fx(p.hp,1)}</td><td class="s">${fx(p.score)}</td><td>${esc(p.at||'–')}</td></tr>`).join('');
+}
+$('lock').addEventListener('submit',e=>{e.preventDefault();KEY=$('key').value.trim();$('lmsg').textContent='Шалгаж байна…';load()});
+$('refresh').addEventListener('click',load);
+$('copy').addEventListener('click',async()=>{
+  const rows=[...document.querySelectorAll('#t tr')].map(tr=>[...tr.cells].map(c=>c.textContent.replace(/–/g,'')).join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(rows);$('cmsg').textContent='Хуулагдлаа ✓'}catch(e){$('cmsg').textContent='Хуулж чадсангүй'}
+});
+load();timer=setInterval(()=>{if(!document.hidden)load()},30000);
+}
+</script>
+</body>
+</html>
