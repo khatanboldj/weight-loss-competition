@@ -144,15 +144,17 @@ td.s{font-weight:700}
 .celeb h2{font:700 clamp(20px,3.5vw,42px)/1.05 "Inter Tight",Inter,sans-serif;color:#fff;letter-spacing:-.01em;max-width:14ch;margin:0 auto}
 .celeb .x{position:absolute;z-index:2;top:16px;right:16px;width:48px;height:48px;font-size:26px;line-height:1;color:#fff;background:rgba(14,15,17,.5);border:1px solid rgba(255,255,255,.45);cursor:pointer;backdrop-filter:blur(6px)}
 @keyframes cin{from{opacity:0}to{opacity:1}}
+.celeb .gt{margin:16px 0 0;font:700 clamp(13px,1.6vw,20px) "Inter Tight",Inter,sans-serif;letter-spacing:.28em;color:#a4e34f;animation:gtin 1s ease 2.8s both}
+@keyframes gtin{from{opacity:0;transform:translateY(10px);letter-spacing:.6em}to{opacity:1;transform:none;letter-spacing:.28em}}
 @keyframes fgc{from{filter:grayscale(1) drop-shadow(0 20px 50px rgba(0,0,0,.6))}to{filter:grayscale(0) drop-shadow(0 20px 50px rgba(0,0,0,.6))}}
 @keyframes bgc{from{filter:blur(34px) brightness(.45) grayscale(1)}to{filter:blur(34px) brightness(.45) saturate(1.1) grayscale(0)}}
 @keyframes gin{from{opacity:0;transform:translateY(30px) scale(.94)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.celeb,.celeb .glass,.celeb::before,.celeb::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.celeb,.celeb .glass,.celeb::before,.celeb::after,.celeb .gt{animation:none}}
 </style>
 <button class="celeb-btn" id="celebBtn" type="button">LET'S CELEBRATE</button>
 <div class="celeb" id="celeb" hidden role="dialog" aria-modal="true" aria-label="Баяр">
   <button class="x" id="celebX" type="button" aria-label="Хаах">×</button>
-  <div class="glass"><span class="eb">АНҮГ · ЖИН ХАСАХ УРАЛДААН</span><h2>ЗА ЯАХ ЮМ МАНАЙХААН</h2></div>
+  <div class="glass"><span class="eb">АНҮГ · ЖИН ХАСАХ УРАЛДААН</span><h2>ЗА ЯАХ ЮМ МАНАЙХААН</h2><p class="gt">GIN TONIC OPSOYO</p></div>
 </div>
 
 <div class="toast" id="toast" hidden role="status"></div>
