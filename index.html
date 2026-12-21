@@ -144,7 +144,7 @@ footer{padding:32px 0 48px;font-size:13px;color:var(--mute)}
           <svg class="ovl" id="figOvl" viewBox="0 0 300 350" aria-hidden="true"></svg>
         </div>
         <div class="radw">
-          <svg id="radar" viewBox="0 0 340 320" role="img" aria-label="Жишиг утгатай харьцуулсан radar диаграм"></svg>
+          <svg id="radar" viewBox="0 0 420 340" role="img" aria-label="Жишиг утгатай харьцуулсан radar диаграм"></svg>
           <div class="leg"><span><i class="lo"></i>Таны өндөр, насанд тохирох жишиг</span><span><i class="lb"></i>Таны одоогийн утга</span><span><i class="ls"></i>Эхэнд</span></div>
         </div>
       </div>
@@ -242,11 +242,11 @@ function drawFig(sex,v){
    ${ring(150,68,13,4,2.2,BLUE)}${ring(150,wy,wr,7,2.8,BLUE)}`;
   if(F)o+=ring(150,185,32,8,3.2,BLUE);
   const lab=(x1,y1,x2,y2,t,val,anchor)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${BLUE}" stroke-width="1"/><text x="${x2+(anchor==='end'?-4:4)}" y="${y2-3}" text-anchor="${anchor}">${t}</text><text class="v" x="${x2+(anchor==='end'?-4:4)}" y="${y2+12}" text-anchor="${anchor}" fill="${BLUE}">${val}</text>`;
-  o+=lab(164,68,236,52,'Хүзүү',v.nk!=null?fx(v.nk,1)+' см':'–','start');
+  o+=lab(164,68,236,82,'Хүзүү',v.nk!=null?fx(v.nk,1)+' см':'–','start');
   o+=lab(150-wr,wy,62,wy-14,'Бүсэлхий',fx(v.c1,1)+' см','end');
   if(F)o+=lab(182,185,240,200,'Ташаа',v.hp!=null?fx(v.hp,1)+' см':'–','start');
   o+=`<text x="150" y="326" text-anchor="middle">Жин</text><text class="v" x="150" y="340" text-anchor="middle" fill="${BLUE}">${fx(v.w1,1)} кг</text>
-   <text x="252" y="22" text-anchor="middle">Биеийн өөх</text><text class="v" x="252" y="37" text-anchor="middle" fill="${GRN}">${fx(v.f1,1)}%</text>`;
+   <text x="42" y="40" text-anchor="middle">Биеийн өөх</text><text class="v" x="42" y="55" text-anchor="middle" fill="${GRN}">${fx(v.f1,1)}%</text>`;
   $('figOvl').innerHTML=o;
 }
 function ideal(sex,age,h){
@@ -260,7 +260,7 @@ function ideal(sex,age,h){
 }
 function drawRadar(sex,v){
   const svg=$('radar'),F=sex==='f';
-  if(v.ht==null||v.age==null){svg.innerHTML=`<text x="170" y="160" text-anchor="middle">Нас, өндрөө оруулж Calculate дарвал жишигтэй харьцуулалт гарна</text>`;$('refNote').textContent='';return}
+  if(v.ht==null||v.age==null){svg.innerHTML=`<text x="210" y="170" text-anchor="middle">Нас, өндрөө оруулж Calculate дарвал жишигтэй харьцуулалт гарна</text>`;$('refNote').textContent='';return}
   const I=ideal(sex,v.age,v.ht),m=v.ht/100;
   const ax=[
     {n:'Жин',u:'кг',a:v.w1,s:cur.w0,i:I.w},
@@ -269,7 +269,7 @@ function drawRadar(sex,v){
     {n:'Бүсэлхий',u:'см',a:v.c1,s:cur.c0,i:I.c},
     {n:'Хүзүү',u:'см',a:v.nk,s:null,i:I.nk}];
   if(F)ax.push({n:'Ташаа',u:'см',a:v.hp,s:null,i:I.hp});
-  const cx=170,cy=165,R=105,N=ax.length;
+  const cx=210,cy=172,R=100,N=ax.length;
   ax.forEach(d=>d.max=Math.max(d.a??0,d.s??0,d.i)*1.2);
   const pt=(k,val)=>{const t=-Math.PI/2+k*2*Math.PI/N,r=Math.max(0,Math.min(1,val/ax[k].max))*R;return [cx+r*Math.cos(t),cy+r*Math.sin(t)]};
   const poly=key=>ax.map((d,k)=>pt(k,d[key]??d.i).join(',')).join(' ');
